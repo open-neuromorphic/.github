@@ -1,0 +1,17 @@
+{
+  "name": "onm-org-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent daily generator for Open Neuromorphic's GitHub organization profile README and light/dark infographic assets.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-profile.mjs",
+    "build:dry": "node scripts/build-profile.mjs --skip-images"
+  },
+  "dependencies": {
+    "puppeteer": "^26.3.0"
+  }
+}

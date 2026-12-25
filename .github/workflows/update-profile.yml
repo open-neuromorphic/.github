@@ -1,0 +1,80 @@
+name: Update Organization Profile README
+
+on:
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+    inputs:
+      site_data_url:
+        description: "Override github-profile.json source URL"
+        required: false
+        default: "https://open-neuromorphic.org/github-profile.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: org-profile-sync
+  cancel-in-progress: false
+
+jobs:
+  build-and-sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build infographic assets and profile/README.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_DATA_URL: ${{ github.event.inputs.site_data_url || 'https://open-neuromorphic.org/github-profile.json' }}
+        run: node scripts/build-profile.mjs
+
+      - name: Publish single-commit orphan assets branch (only if changed)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OLD_MANIFEST_HASH=""
+          if git ls-remote --exit-code --heads origin assets >/dev/null 2>&1; then
+            OLD_MANIFEST_HASH=$(curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/assets/manifest.json" | sha256sum | awk '{print $1}' || true)
+          fi
+          NEW_MANIFEST_HASH=$(sha256sum dist-assets/manifest.json | awk '{print $1}')
+          if [ "$NEW_MANIFEST_HASH" != "$OLD_MANIFEST_HASH" ]; then
+            STAGE_DIR=$(mktemp -d)
+            cp -r dist-assets/* "$STAGE_DIR/"
+            cd "$STAGE_DIR"
+            git init -b assets
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(assets): update org profile infographics"
+            git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/assets
+            cd "$GITHUB_WORKSPACE"
+            rm -rf "$STAGE_DIR"
+          else
+            echo "Assets unchanged; skipping orphan branch force-push."
+          fi
+
+      - name: Commit profile/README.md to main (only if changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- profile/README.md; then
+            git add profile/README.md
+            git commit -m "chore(profile): refresh org README"
+            git push origin HEAD:refs/heads/main
+          else
+            echo "profile/README.md unchanged; skipping commit."
+          fi
