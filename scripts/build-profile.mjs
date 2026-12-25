@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { renderHeroCard, renderCtaCard, renderKpiCard, renderShortsCard } from './templates.mjs';
 
 const SITE_DATA_URL = process.env.SITE_DATA_URL || 'https://open-neuromorphic.org/github-profile.json';
-const DISCORD_INVITE_CODE = 'hUygPUdD8E';
+const DISCORD_INVITE_CODE = 'C9bzWgNmqk';
 const DISCORD_API_URL = `https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`;
 const COMMS_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/communications/pulls?state=all&per_page=15';
 const RAW_ASSETS_BASE = 'https://raw.githubusercontent.com/open-neuromorphic/.github/assets';
@@ -67,7 +67,7 @@ function generateReadme(data, govPrs, hashes) {
   const m = data.metrics || {};
   const gov = data.governance || {};
   const cn = data.collaboration_network || {};
-  const discordUrl = links.discord_invite || `https://discord.gg/${DISCORD_INVITE_CODE}`;
+  const discordUrl = `https://discord.gg/${DISCORD_INVITE_CODE}`;
   const supportersUrl = cn.supporters_url || links.supporters || 'https://open-neuromorphic.org/supporters/';
   const collabCount = Number(cn.count || m.collaborators_count || 0);
   const shorts = Array.isArray(data.research_shorts) ? data.research_shorts.slice(0, 3) : [];
