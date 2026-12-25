@@ -7,6 +7,7 @@ const PALETTES = {
     hexStroke: 'rgba(148, 163, 184, 0.11)',
     fg: '#eef2f6',
     muted: '#94a3b8',
+    label: '#cbd5e1',
     subtle: '#64748b',
     accent: {
       teal: '#4ca6a8',
@@ -27,6 +28,7 @@ const PALETTES = {
     hexStroke: 'rgba(71, 85, 105, 0.10)',
     fg: '#141d28',
     muted: '#475569',
+    label: '#334155',
     subtle: '#64748b',
     accent: {
       teal: '#2f8284',
@@ -65,7 +67,7 @@ function hexPatternSvg(stroke) {
   return `url("data:image/svg+xml,${encoded}")`;
 }
 
-function wrapPage(width, height, theme, bodyHtml) {
+function wrapPage(width, height, theme, innerHtml) {
   const p = PALETTES[theme];
   return `<!doctype html>
 <html lang="en">
@@ -82,9 +84,15 @@ function wrapPage(width, height, theme, bodyHtml) {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+  .gutter {
+    width: ${width}px;
+    height: ${height}px;
+    padding: 0 5px;
+    background: transparent;
+  }
 </style>
 </head>
-<body>${bodyHtml}</body>
+<body><div class="gutter">${innerHtml}</div></body>
 </html>`;
 }
 
@@ -94,10 +102,10 @@ export function renderHeroCard(data, theme = 'dark') {
   const members = Number(data.metrics?.discord_members || 0);
   const memberPill = members > 0 ? `${members.toLocaleString('en-US')}+ on Discord` : 'Join our Discord';
   const html = `
-  <div style="width:840px;height:210px;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid ${p.border};border-radius:14px;overflow:hidden;background:${p.canvas};background-image:radial-gradient(circle at 22% 50%, rgba(76,166,168,0.16), transparent 45%),radial-gradient(circle at 80% 35%, rgba(155,114,176,0.14), transparent 42%),${hexPatternSvg(p.hexStroke)};position:relative;">
+  <div style="width:870px;height:196px;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid ${p.border};border-radius:14px;overflow:hidden;background:${p.canvas};background-image:radial-gradient(circle at 22% 50%, rgba(76,166,168,0.16), transparent 45%),radial-gradient(circle at 80% 35%, rgba(155,114,176,0.14), transparent 42%),${hexPatternSvg(p.hexStroke)};position:relative;">
     <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,${a.teal} 0%,${a.blue} 20%,${a.ochre} 40%,${a.lavender} 60%,${a.sage} 80%,${a.terracotta} 100%);"></div>
     <div style="display:flex;align-items:center;gap:24px;min-width:0;">
-      <svg width="168" height="148" viewBox="0 0 220 180" fill="none" aria-hidden="true" style="flex-shrink:0;">
+      <svg width="164" height="142" viewBox="0 0 220 180" fill="none" aria-hidden="true" style="flex-shrink:0;">
         <g stroke-width="1.8" stroke-linecap="round" opacity="0.85">
           <line x1="110" y1="88" x2="54" y2="54" stroke="${a.teal}"/>
           <line x1="110" y1="88" x2="72" y2="132" stroke="${a.ochre}"/>
@@ -130,24 +138,24 @@ export function renderHeroCard(data, theme = 'dark') {
         <div style="font-size:10.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${a.teal};margin-bottom:6px;white-space:nowrap;">
           Global Open-Source Community · Research &amp; Dissemination
         </div>
-        <h1 style="font-size:38px;font-weight:800;letter-spacing:-0.02em;line-height:1.05;color:${p.fg};margin-bottom:10px;">
+        <h1 style="font-size:40px;font-weight:800;letter-spacing:-0.02em;line-height:1.05;color:${p.fg};margin-bottom:8px;">
           Open Neuromorphic
         </h1>
-        <p style="font-size:14px;line-height:1.45;color:${p.muted};max-width:440px;">
+        <p style="font-size:14.5px;line-height:1.4;color:${p.muted};max-width:460px;">
           Open community, software, hardware &amp; research dissemination engine for brain-inspired computing.
         </p>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;">
-      <div style="font-size:12px;font-weight:700;padding:8px 14px;border-radius:999px;background:${p.surface};border:1px solid ${a.teal};color:${p.fg};white-space:nowrap;">
+      <div style="font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;background:${p.surface};border:1px solid ${a.teal};color:${p.fg};white-space:nowrap;">
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${a.teal};margin-right:6px;"></span>${escapeHtml(memberPill)}
       </div>
-      <div style="font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:${p.muted};">
+      <div style="font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:${p.muted};">
         open-neuromorphic.org ↗
       </div>
     </div>
   </div>`;
-  return { width: 840, height: 210, html: wrapPage(840, 210, theme, html) };
+  return { width: 880, height: 196, html: wrapPage(880, 196, theme, html) };
 }
 
 export function renderCtaCard(kind, data, theme = 'dark') {
@@ -164,7 +172,7 @@ export function renderCtaCard(kind, data, theme = 'dark') {
   const kicker = isDiscord ? 'Primary Hub · Free &amp; Open' : 'First-Time &amp; Active Builders';
   const title = isDiscord ? 'Join the Discord' : 'Start Contributing';
   const body = isDiscord
-    ? `<strong>${members.toLocaleString('en-US')}+ practitioners</strong> collaborating across #general, #hardware, #software &amp; #paper-reading.`
+    ? `<strong>${members.toLocaleString('en-US')}+ practitioners</strong> across #general, #hardware, #software &amp; #paper-reading.`
     : `<strong>${issuesCount} Mission Board issues</strong> across ${projectsCount} repos · ${volunteerCount} open volunteer roles.`;
   const cta = isDiscord ? 'Open invite →' : 'Explore ways to help →';
 
@@ -173,57 +181,57 @@ export function renderCtaCard(kind, data, theme = 'dark') {
     : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${accentColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`;
 
   const html = `
-  <div style="width:412px;height:142px;border:1px solid ${p.border};border-radius:12px;overflow:hidden;background:${bg};padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+  <div style="width:430px;height:138px;border:1px solid ${p.border};border-radius:12px;overflow:hidden;background:${bg};padding:17px 20px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
     <div style="position:absolute;top:0;left:0;right:0;height:5px;background:${accentColor};"></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
       <div>
-        <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${accentColor};margin-bottom:4px;">${kicker}</div>
-        <div style="font-size:21px;font-weight:800;color:${p.fg};letter-spacing:-0.015em;">${title}</div>
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${accentColor};margin-bottom:3px;">${kicker}</div>
+        <div style="font-size:22px;font-weight:800;color:${p.fg};letter-spacing:-0.015em;line-height:1.1;">${title}</div>
       </div>
       <div style="width:44px;height:44px;border-radius:10px;background:${p.surface};border:1px solid ${p.border};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
         ${iconSvg}
       </div>
     </div>
-    <p style="font-size:12px;line-height:1.4;color:${p.muted};">${body}</p>
-    <div style="font-size:12px;font-weight:700;color:${accentColor};">${cta}</div>
+    <p style="font-size:13px;line-height:1.38;color:${p.label};">${body}</p>
+    <div style="font-size:13px;font-weight:700;color:${accentColor};">${cta}</div>
   </div>`;
-  return { width: 412, height: 142, html: wrapPage(412, 142, theme, html) };
+  return { width: 440, height: 138, html: wrapPage(440, 138, theme, html) };
 }
 
 function kpiSchematic(kind, a, p) {
   if (kind === 'community') {
-    return `<svg width="166" height="44" viewBox="0 0 166 44" fill="none">
+    return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
       <line x1="6" y1="10" x2="160" y2="10" stroke="${p.border}" stroke-width="1"/>
       <line x1="6" y1="22" x2="160" y2="22" stroke="${p.border}" stroke-width="1"/>
       <line x1="6" y1="34" x2="160" y2="34" stroke="${p.border}" stroke-width="1"/>
-      <path d="M22 10 L25 2 L28 10 M58 10 L61 2 L64 10 M112 10 L115 2 L118 10" stroke="${a.teal}" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M36 22 L39 14 L42 22 M84 22 L87 14 L90 22 M132 22 L135 14 L138 22" stroke="${a.ochre}" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M18 34 L21 26 L24 34 M72 34 L75 26 L78 34 M144 34 L147 26 L150 34" stroke="${a.blue}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M22 10 L25 2 L28 10 M58 10 L61 2 L64 10 M112 10 L115 2 L118 10" stroke="${a.teal}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M36 22 L39 14 L42 22 M84 22 L87 14 L90 22 M132 22 L135 14 L138 22" stroke="${a.ochre}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 34 L21 26 L24 34 M72 34 L75 26 L78 34 M144 34 L147 26 L150 34" stroke="${a.blue}" stroke-width="2" stroke-linecap="round"/>
     </svg>`;
   }
   if (kind === 'ecosystem') {
-    return `<svg width="166" height="44" viewBox="0 0 166 44" fill="none">
+    return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
       <rect x="6" y="10" width="12" height="10" rx="2" fill="${a.blue}"/><rect x="20" y="10" width="12" height="10" rx="2" fill="${p.surfaceSoft}" stroke="${p.border}"/>
       <rect x="34" y="10" width="12" height="10" rx="2" fill="${a.teal}"/><rect x="48" y="10" width="12" height="10" rx="2" fill="${a.blue}"/>
       <rect x="6" y="24" width="12" height="10" rx="2" fill="${p.surfaceSoft}" stroke="${p.border}"/><rect x="20" y="24" width="12" height="10" rx="2" fill="${a.sage}"/>
       <rect x="34" y="24" width="12" height="10" rx="2" fill="${a.blue}"/><rect x="48" y="24" width="12" height="10" rx="2" fill="${p.surfaceSoft}" stroke="${p.border}"/>
-      <path d="M64 15 L78 22 M64 29 L78 22" stroke="${p.muted}" stroke-width="1.4"/>
-      <circle cx="88" cy="22" r="10" fill="${p.surfaceSoft}" stroke="${a.blue}" stroke-width="1.5"/>
+      <path d="M64 15 L78 22 M64 29 L78 22" stroke="${p.muted}" stroke-width="1.5"/>
+      <circle cx="88" cy="22" r="10" fill="${p.surfaceSoft}" stroke="${a.blue}" stroke-width="1.6"/>
       <text x="88" y="26" text-anchor="middle" fill="${p.fg}" font-size="11" font-weight="700">⊕</text>
-      <path d="M98 22 L112 22" stroke="${p.muted}" stroke-width="1.4"/>
+      <path d="M98 22 L112 22" stroke="${p.muted}" stroke-width="1.5"/>
       <rect x="114" y="16" width="12" height="12" rx="2" fill="${a.teal}"/>
       <rect x="128" y="16" width="12" height="12" rx="2" fill="${a.blue}"/>
       <rect x="142" y="16" width="12" height="12" rx="2" fill="${a.ochre}"/>
     </svg>`;
   }
   if (kind === 'collaboration') {
-    return `<svg width="166" height="44" viewBox="0 0 166 44" fill="none">
-      <line x1="22" y1="22" x2="62" y2="10" stroke="${p.muted}" stroke-width="1.2" opacity="0.7"/>
-      <line x1="22" y1="22" x2="62" y2="34" stroke="${p.muted}" stroke-width="1.2" opacity="0.7"/>
-      <line x1="62" y1="10" x2="104" y2="22" stroke="${a.ochre}" stroke-width="1.4"/>
-      <line x1="62" y1="34" x2="104" y2="22" stroke="${a.teal}" stroke-width="1.4"/>
-      <line x1="104" y1="22" x2="144" y2="11" stroke="${p.muted}" stroke-width="1.2" opacity="0.7"/>
-      <line x1="104" y1="22" x2="144" y2="33" stroke="${p.muted}" stroke-width="1.2" opacity="0.7"/>
+    return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
+      <line x1="22" y1="22" x2="62" y2="10" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
+      <line x1="22" y1="22" x2="62" y2="34" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
+      <line x1="62" y1="10" x2="104" y2="22" stroke="${a.ochre}" stroke-width="1.6"/>
+      <line x1="62" y1="34" x2="104" y2="22" stroke="${a.teal}" stroke-width="1.6"/>
+      <line x1="104" y1="22" x2="144" y2="11" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
+      <line x1="104" y1="22" x2="144" y2="33" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
       <circle cx="22" cy="22" r="6" fill="${a.blue}"/>
       <circle cx="62" cy="10" r="6" fill="${a.ochre}"/>
       <circle cx="62" cy="34" r="5" fill="${a.teal}"/>
@@ -232,12 +240,12 @@ function kpiSchematic(kind, a, p) {
       <circle cx="144" cy="33" r="5.5" fill="${a.lavender}"/>
     </svg>`;
   }
-  return `<svg width="166" height="44" viewBox="0 0 166 44" fill="none">
-    <rect x="28" y="3" width="110" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.lavender}" stroke-width="1.2"/>
-    <rect x="18" y="17" width="130" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.teal}" stroke-width="1.2"/>
-    <rect x="8" y="31" width="150" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.sage}" stroke-width="1.2"/>
-    <line x1="60" y1="13" x2="60" y2="17" stroke="${a.blue}" stroke-width="1.4"/>
-    <line x1="106" y1="27" x2="106" y2="31" stroke="${a.terracotta}" stroke-width="1.4"/>
+  return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
+    <rect x="28" y="3" width="110" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.lavender}" stroke-width="1.4"/>
+    <rect x="18" y="17" width="130" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.teal}" stroke-width="1.4"/>
+    <rect x="8" y="31" width="150" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.sage}" stroke-width="1.4"/>
+    <line x1="60" y1="13" x2="60" y2="17" stroke="${a.blue}" stroke-width="1.5"/>
+    <line x1="106" y1="27" x2="106" y2="31" stroke="${a.terracotta}" stroke-width="1.5"/>
   </svg>`;
 }
 
@@ -261,13 +269,13 @@ export function renderKpiCard(kind, data, theme = 'dark') {
       accent: a.blue,
       label: 'Open Ecosystem',
       value: `${Number(m.software_count || 0)}`,
-      sub: `Frameworks · ${formatCompact(m.software_stars_total)} ★<br/>+ ${Number(m.hardware_count || 0)} hardware platforms`,
+      sub: `Frameworks · ${formatCompact(m.software_stars_total)} ★<br/>+ ${Number(m.hardware_count || 0)} hardware`,
     },
     collaboration: {
       accent: a.ochre,
       label: 'Collaboration Network',
       value: `${collabCount}`,
-      sub: `${collabProjects} open-source projects + ${collabOrgs} org<br/>+ ${Number(m.contributors_count || 0)} contributors`,
+      sub: `${collabProjects} projects + ${collabOrgs} org<br/>+ ${Number(m.contributors_count || 0)} contributors`,
     },
     stewardship: {
       accent: a.lavender,
@@ -279,14 +287,14 @@ export function renderKpiCard(kind, data, theme = 'dark') {
 
   const s = specs[kind];
   const html = `
-  <div style="width:202px;height:166px;border:1px solid ${p.border};border-radius:12px;overflow:hidden;background:${p.surface};padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+  <div style="width:210px;height:172px;border:1px solid ${p.border};border-radius:12px;overflow:hidden;background:${p.surface};padding:14px 15px 12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
     <div style="position:absolute;top:0;left:0;right:0;height:5px;background:${s.accent};"></div>
-    <div style="font-size:11px;font-weight:700;color:${p.muted};letter-spacing:0.01em;">${s.label}</div>
-    <div style="font-size:30px;font-weight:800;line-height:1;letter-spacing:-0.02em;color:${s.accent};">${escapeHtml(s.value)}</div>
-    <div style="display:flex;align-items:center;justify-content:center;padding:2px 0;">${kpiSchematic(kind, a, p)}</div>
-    <div style="font-size:11px;line-height:1.35;color:${p.muted};">${s.sub}</div>
+    <div style="font-size:13px;font-weight:700;color:${p.label};letter-spacing:0.005em;white-space:nowrap;">${s.label}</div>
+    <div style="font-size:36px;font-weight:800;line-height:1;letter-spacing:-0.025em;color:${s.accent};">${escapeHtml(s.value)}</div>
+    <div style="display:flex;align-items:center;justify-content:center;padding:1px 0;">${kpiSchematic(kind, a, p)}</div>
+    <div style="font-size:12.5px;font-weight:500;line-height:1.32;color:${p.muted};">${s.sub}</div>
   </div>`;
-  return { width: 202, height: 166, html: wrapPage(202, 166, theme, html) };
+  return { width: 220, height: 172, html: wrapPage(220, 172, theme, html) };
 }
 
 export function renderShortsCard(item, index = 0, theme = 'dark') {
@@ -298,7 +306,7 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
     : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%, ${accentColor}33, ${p.canvas} 72%);"></div>`;
 
   const html = `
-  <div style="width:268px;height:476px;border:1px solid ${p.border};border-radius:14px;background:${p.surface};position:relative;overflow:hidden;">
+  <div style="width:283px;height:506px;border:1px solid ${p.border};border-radius:14px;background:${p.surface};position:relative;overflow:hidden;">
     ${thumbHtml}
     <div style="position:absolute;top:0;left:0;right:0;height:5px;background:${accentColor};z-index:3;"></div>
     <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(19,27,38,0.45) 0%, transparent 32%, rgba(19,27,38,0.88) 100%);z-index:2;"></div>
@@ -316,5 +324,5 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
       <div style="font-size:11px;color:#cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${escapeHtml(item.date || '')}</div>
     </div>
   </div>`;
-  return { width: 268, height: 476, html: wrapPage(268, 476, theme, html) };
+  return { width: 293, height: 506, html: wrapPage(293, 506, theme, html) };
 }
