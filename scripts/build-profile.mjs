@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { renderHeroCard, renderCtaCard, renderKpiCard, renderShortsCard } from './templates.mjs';
 
 const SITE_DATA_URL = process.env.SITE_DATA_URL || 'https://open-neuromorphic.org/github-profile.json';
-const DISCORD_INVITE_CODE = 'hUygPUdD8E';
+const DISCORD_INVITE_CODE = 'C9bzWgNmqk';
 const DISCORD_API_URL = `https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`;
 const COMMS_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/communications/pulls?state=all&per_page=15';
 const RAW_ASSETS_BASE = 'https://raw.githubusercontent.com/open-neuromorphic/.github/assets';
@@ -67,7 +67,7 @@ function generateReadme(data, govPrs, hashes) {
   const m = data.metrics || {};
   const gov = data.governance || {};
   const cn = data.collaboration_network || {};
-  const discordUrl = links.discord_invite || `https://discord.gg/${DISCORD_INVITE_CODE}`;
+  const discordUrl = `https://discord.gg/${DISCORD_INVITE_CODE}`;
   const supportersUrl = cn.supporters_url || links.supporters || 'https://open-neuromorphic.org/supporters/';
   const collabCount = Number(cn.count || m.collaborators_count || 0);
   const shorts = Array.isArray(data.research_shorts) ? data.research_shorts.slice(0, 3) : [];
@@ -78,15 +78,13 @@ function generateReadme(data, govPrs, hashes) {
     : [];
 
   const lines = [];
-  lines.push(`<p align="center">`);
-  lines.push(`  ${pictureTag({ name: 'hero', alt: 'Open Neuromorphic — Advancing Brain-Inspired Computing', width: 840, href: data.site?.url || 'https://open-neuromorphic.org/', hashes })}`);
-  lines.push(`</p>`);
+  lines.push(`<p align="center">${pictureTag({ name: 'hero', alt: 'Open Neuromorphic — Advancing Brain-Inspired Computing', width: '98%', href: data.site?.url || 'https://open-neuromorphic.org/', hashes })}</p>`);
   lines.push('');
 
-  lines.push(`<p align="center">`);
-  lines.push(`  ${pictureTag({ name: 'cta-discord', alt: `Join the Open Neuromorphic Discord (${m.discord_members || 0}+ members)`, width: 412, href: discordUrl, hashes })}`);
-  lines.push(`  ${pictureTag({ name: 'cta-contribute', alt: `Start Contributing (${m.mission_board_issues_count || 0} Mission Board issues)`, width: 412, href: links.getting_involved || 'https://open-neuromorphic.org/getting-involved/', hashes })}`);
-  lines.push(`</p>`);
+  lines.push(`<p align="center">${[
+    pictureTag({ name: 'cta-discord', alt: `Join the Open Neuromorphic Discord (${m.discord_members || 0}+ members)`, width: '49%', href: discordUrl, hashes }),
+    pictureTag({ name: 'cta-contribute', alt: `Start Contributing (${m.mission_board_issues_count || 0} Mission Board issues)`, width: '49%', href: links.getting_involved || 'https://open-neuromorphic.org/getting-involved/', hashes }),
+  ].join('')}</p>`);
   lines.push('');
 
   lines.push(`<p align="center">`);
@@ -104,22 +102,18 @@ function generateReadme(data, govPrs, hashes) {
 
   lines.push(`### Ecosystem Momentum & Collaboration Network`);
   lines.push('');
-  lines.push(`<p align="center">`);
-  lines.push(`  ${pictureTag({ name: 'kpi-community', alt: `Community Scale: ${m.discord_members || 0}+ Discord members`, width: 202, href: discordUrl, hashes })}`);
-  lines.push(`  ${pictureTag({ name: 'kpi-ecosystem', alt: `Open Ecosystem: ${m.software_count || 0} frameworks and ${m.hardware_count || 0} hardware platforms`, width: 202, href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes })}`);
-  lines.push(`  ${pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${collabCount} foundational collaborators and ${m.contributors_count || 0} contributors`, width: 202, href: supportersUrl, hashes })}`);
-  lines.push(`  ${pictureTag({ name: 'kpi-stewardship', alt: `Open Stewardship: ${m.initiatives_active || 0} active initiatives and ${m.mission_board_issues_count || 0} Mission Board issues`, width: 202, href: links.mission_board || 'https://open-neuromorphic.org/getting-involved/', hashes })}`);
-  lines.push(`</p>`);
+  lines.push(`<p align="center">${[
+    pictureTag({ name: 'kpi-community', alt: `Community Scale: ${m.discord_members || 0}+ Discord members`, width: '24%', href: discordUrl, hashes }),
+    pictureTag({ name: 'kpi-ecosystem', alt: `Open Ecosystem: ${m.software_count || 0} frameworks and ${m.hardware_count || 0} hardware platforms`, width: '24%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes }),
+    pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${collabCount} foundational collaborators and ${m.contributors_count || 0} contributors`, width: '24%', href: supportersUrl, hashes }),
+    pictureTag({ name: 'kpi-stewardship', alt: `Open Stewardship: ${m.initiatives_active || 0} active initiatives and ${m.mission_board_issues_count || 0} Mission Board issues`, width: '24%', href: links.mission_board || 'https://open-neuromorphic.org/getting-involved/', hashes }),
+  ].join('')}</p>`);
   lines.push('');
 
   if (shorts.length > 0) {
     lines.push(`### Weekly Research Feed Highlights`);
     lines.push('');
-    lines.push(`<p align="center">`);
-    shorts.forEach((s, idx) => {
-      lines.push(`  ${pictureTag({ name: `short-${idx + 1}`, alt: escapeMd(s.title || `Research Short ${idx + 1}`), width: 268, href: s.youtube_url || links.youtube_channel, hashes })}`);
-    });
-    lines.push(`</p>`);
+    lines.push(`<p align="center">${shorts.map((s, idx) => pictureTag({ name: `short-${idx + 1}`, alt: escapeMd(s.title || `Research Short ${idx + 1}`), width: '32%', href: s.youtube_url || links.youtube_channel, hashes })).join('')}</p>`);
     lines.push('');
   }
 
