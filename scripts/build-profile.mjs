@@ -489,7 +489,7 @@ async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
     { name: 'btn-watch', render: (t) => renderActionButton({ label: 'Watch ↗', width: 74, height: 25 }, t) },
     { name: 'btn-view', render: (t) => renderActionButton({ label: 'View ↗', width: 68, height: 25 }, t) },
     { name: 'btn-issue', render: (t) => renderActionButton({ label: 'Issue ↗', width: 70, height: 25 }, t) },
-    { name: 'btn-mission-all', render: (t) => renderActionButton({ label: `Browse all ${m.mission_board_issues_count || 0} Mission Board issues →`, width: 322, height: 34, variant: 'teal' }, t) },
+    { name: 'btn-mission-all', render: (t) => renderActionButton({ label: `Browse all ${m.mission_board_issues_count || 0} Mission Board issues ↗`, width: 322, height: 34, variant: 'teal' }, t) },
     { name: 'status-open', render: (t) => renderStatusChip('open', t) },
     { name: 'status-draft', render: (t) => renderStatusChip('draft', t) },
     { name: 'status-merged', render: (t) => renderStatusChip('merged', t) },

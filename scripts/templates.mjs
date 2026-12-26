@@ -365,7 +365,7 @@ export function renderSubHeader({ label, meta, accent = 'terracotta' }, theme = 
   const html = `
   <div style="width:700px;height:32px;display:flex;align-items:center;justify-content:space-between;padding-top:6px;">
     <div style="display:flex;align-items:center;gap:8px;">
-      <span style="width:6.5px;height:6.5px;border-radius:50%;background:${color};"></span>
+      <span style="width:6.5px;height:6.5px;border-radius:50%;background:${color};transform:translateY(-1.5px);"></span>
       <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${p.label};">${escapeHtml(label)}</span>
     </div>
     <span class="mono" style="font-size:10.5px;letter-spacing:0.04em;text-transform:uppercase;color:${p.subtle};">${escapeHtml(meta)}</span>
@@ -858,7 +858,7 @@ export function renderStatusChip(kind, theme = 'dark') {
   const s = specs[kind] || specs.closed;
   const html = `
   <div style="width:${s.width}px;height:21px;border:1px solid ${s.border};border-radius:4px;background:${s.bg};display:inline-flex;align-items:center;justify-content:center;">
-    <span class="mono" style="font-size:9px;font-weight:700;line-height:1;letter-spacing:0.08em;color:${s.fg};transform:translateY(0.5px);">${s.label}</span>
+    <span class="mono" style="font-size:9px;font-weight:700;line-height:1;letter-spacing:0.08em;color:${s.fg};transform:translateY(1.5px);">${s.label}</span>
   </div>`;
   return { width: s.width, height: 21, html: wrapPage(s.width, 21, theme, html) };
 }
