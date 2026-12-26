@@ -14,6 +14,7 @@ export const PALETTES = {
     label: '#d4dae2',
     muted: '#9aa7b5',
     subtle: '#758596',
+    liveDot: '#3fb950',
     glowPrimary: 'rgba(94, 168, 167, 0.14)',
     glowSecondary: 'rgba(163, 108, 168, 0.11)',
     glowWarm: 'rgba(224, 123, 66, 0.08)',
@@ -54,6 +55,7 @@ export const PALETTES = {
     label: '#343e49',
     muted: '#596573',
     subtle: '#7a8591',
+    liveDot: '#2da44e',
     glowPrimary: 'rgba(44, 122, 121, 0.08)',
     glowSecondary: 'rgba(125, 74, 130, 0.06)',
     glowWarm: 'rgba(196, 92, 38, 0.05)',
@@ -93,7 +95,7 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-function wrapPage(width, height, theme, innerHtml, padX = 0, padY = 0) {
+function wrapPage(width, height, theme, innerHtml, pad = '0') {
   const p = PALETTES[theme];
   return `<!doctype html>
 <html lang="en">
@@ -114,7 +116,7 @@ function wrapPage(width, height, theme, innerHtml, padX = 0, padY = 0) {
   .frame {
     width: ${width}px;
     height: ${height}px;
-    padding: ${padY}px ${padX}px;
+    padding: ${pad};
     display: flex;
     align-items: center;
     justify-content: center;
@@ -139,83 +141,89 @@ function spectrumHairline(a, height = 2) {
   </div>`;
 }
 
-function constellationMark(a, p) {
-  return `<svg width="96" height="96" viewBox="0 0 112 112" fill="none" aria-hidden="true" style="flex-shrink:0;">
-    <circle cx="56" cy="56" r="46" stroke="${p.border}" stroke-width="1" stroke-dasharray="2 4"/>
-    <circle cx="56" cy="56" r="28" stroke="${p.rule}" stroke-width="1"/>
-    <g stroke-width="1.35" stroke-linecap="round">
-      <line x1="56" y1="56" x2="26" y2="34" stroke="${a.teal}" opacity="0.82"/>
-      <line x1="56" y1="56" x2="84" y2="30" stroke="${a.blue}" opacity="0.82"/>
-      <line x1="56" y1="56" x2="90" y2="68" stroke="${a.sage}" opacity="0.82"/>
-      <line x1="56" y1="56" x2="54" y2="94" stroke="${a.plum}" opacity="0.78"/>
-      <line x1="56" y1="56" x2="22" y2="74" stroke="${a.ochre}" opacity="0.78"/>
-      <line x1="26" y1="34" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7"/>
-      <line x1="84" y1="30" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7"/>
-      <line x1="22" y1="74" x2="54" y2="94" stroke="${p.borderStrong}" opacity="0.55"/>
-    </g>
-    <polygon points="56,43 67.5,49.5 67.5,62.5 56,69 44.5,62.5 44.5,49.5" fill="${a.teal}" fill-opacity="0.95"/>
-    <circle cx="26" cy="34" r="7.5" fill="${a.terracotta}"/>
-    <circle cx="84" cy="30" r="6.5" fill="${a.ochre}"/>
-    <circle cx="90" cy="68" r="6" fill="${a.sage}"/>
-    <circle cx="56" cy="16" r="5" fill="${a.plum}"/>
-    <circle cx="22" cy="74" r="5.5" fill="${a.blue}"/>
-    <circle cx="54" cy="94" r="4.5" fill="${a.terracotta}" fill-opacity="0.85"/>
-  </svg>`;
-}
-
-export function renderHeroCard(data, theme = 'dark') {
+export function renderHeroSvg(data, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   const members = Number(data.metrics?.discord_members || 0);
   const memberStr = members > 0 ? `${members.toLocaleString('en-US')}+` : '3,300+';
+  const dotX = Math.max(536, Math.round(674 - memberStr.length * 14.5 - 12));
 
-  const html = `
-  <div style="width:700px;height:166px;border:1px solid ${p.border};border-radius:10px;background:${p.canvas};position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:24px 26px;">
-    <div style="position:absolute;top:0;left:0;width:88px;height:2px;background:${a.teal};"></div>
-    <div style="display:flex;align-items:center;gap:20px;min-width:0;">
-      ${constellationMark(a, p)}
-      <div style="min-width:0;">
-        <div class="mono" style="font-size:10.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:${p.muted};margin-bottom:7px;white-space:nowrap;">
-          <span style="color:${a.teal};margin-right:6px;">●</span>Open-Source Community · Research &amp; Science
-        </div>
-        <h1 style="font-size:33px;font-weight:700;letter-spacing:-0.025em;line-height:1.06;color:${p.fg};margin-bottom:8px;">
-          Open Neuromorphic
-        </h1>
-        <p style="font-size:13.5px;font-weight:400;line-height:1.42;color:${p.muted};max-width:355px;">
-          Open software, hardware guides, education, and community for brain-inspired computing.
-        </p>
-      </div>
-    </div>
-    <div style="display:flex;align-items:stretch;flex-shrink:0;padding-left:20px;border-left:1px solid ${p.rule};height:92px;">
-      <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px;">
-        <div class="mono" style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:${p.subtle};">Discord</div>
-        <div style="font-size:30px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:${p.fg};">${escapeHtml(memberStr)}</div>
-        <div class="mono" style="font-size:11px;font-weight:600;color:${a.teal};margin-top:2px;white-space:nowrap;">open-neuromorphic.org ↗</div>
-      </div>
-    </div>
-  </div>`;
-  return { width: 700, height: 166, html: wrapPage(700, 166, theme, html) };
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="166" viewBox="0 0 700 166" fill="none" role="img" aria-label="Open Neuromorphic — ${escapeHtml(memberStr)} Discord members">
+  <defs>
+    <clipPath id="hero-clip">
+      <rect x="0.5" y="0.5" width="699" height="165" rx="10" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#hero-clip)">
+    <rect x="0.5" y="0.5" width="699" height="165" rx="10" fill="${p.canvas}" />
+    <rect x="0" y="0" width="88" height="2.5" fill="${a.teal}" />
+
+    <g transform="translate(26, 35) scale(0.857)">
+      <circle cx="56" cy="56" r="46" stroke="${p.border}" stroke-width="1.1" stroke-dasharray="2.2 4.2" />
+      <circle cx="56" cy="56" r="28" stroke="${p.rule}" stroke-width="1.1" />
+      <g stroke-width="1.4" stroke-linecap="round">
+        <line x1="56" y1="56" x2="26" y2="34" stroke="${a.teal}" opacity="0.85" />
+        <line x1="56" y1="56" x2="84" y2="30" stroke="${a.blue}" opacity="0.85" />
+        <line x1="56" y1="56" x2="90" y2="68" stroke="${a.sage}" opacity="0.85" />
+        <line x1="56" y1="56" x2="54" y2="94" stroke="${a.plum}" opacity="0.8" />
+        <line x1="56" y1="56" x2="22" y2="74" stroke="${a.ochre}" opacity="0.8" />
+        <line x1="26" y1="34" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7" />
+        <line x1="84" y1="30" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7" />
+        <line x1="22" y1="74" x2="54" y2="94" stroke="${p.borderStrong}" opacity="0.55" />
+      </g>
+      <polygon points="56,43 67.5,49.5 67.5,62.5 56,69 44.5,62.5 44.5,49.5" fill="${a.teal}" fill-opacity="0.96" />
+      <circle cx="26" cy="34" r="7.5" fill="${a.terracotta}" />
+      <circle cx="84" cy="30" r="6.5" fill="${a.ochre}" />
+      <circle cx="90" cy="68" r="6" fill="${a.sage}" />
+      <circle cx="56" cy="16" r="5" fill="${a.plum}" />
+      <circle cx="22" cy="74" r="5.5" fill="${a.blue}" />
+      <circle cx="54" cy="94" r="4.5" fill="${a.terracotta}" fill-opacity="0.85" />
+    </g>
+
+    <circle cx="146" cy="41.5" r="2.6" fill="${a.teal}" />
+    <text x="155" y="45" fill="${p.muted}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.2">OPEN-SOURCE COMMUNITY · RESEARCH &amp; SCIENCE</text>
+
+    <text x="142" y="84" fill="${p.fg}" font-family="${escapeHtml(FONT_SANS)}" font-size="32" font-weight="700" letter-spacing="-0.7">Open Neuromorphic</text>
+
+    <text x="143" y="109" fill="${p.muted}" font-family="${escapeHtml(FONT_SANS)}" font-size="13.2" font-weight="400">Open software, hardware guides, and</text>
+    <text x="143" y="128" fill="${p.muted}" font-family="${escapeHtml(FONT_SANS)}" font-size="13.2" font-weight="400">education for brain-inspired computing.</text>
+
+    <line x1="510" y1="36" x2="510" y2="130" stroke="${p.rule}" stroke-width="1" />
+
+    <text x="674" y="54" text-anchor="end" fill="${p.subtle}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.3">DISCORD</text>
+
+    <g>
+      <circle cx="${dotX}" cy="83" r="4.2" fill="${p.liveDot}" opacity="0.75">
+        <animate attributeName="r" values="4.2;10.5;4.2" keyTimes="0;0.7;1" dur="2.4s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.72;0;0" keyTimes="0;0.7;1" dur="2.4s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="${dotX}" cy="83" r="4.2" fill="${p.liveDot}" />
+    </g>
+
+    <text x="674" y="93" text-anchor="end" fill="${p.fg}" font-family="${escapeHtml(FONT_SANS)}" font-size="29" font-weight="700" letter-spacing="-0.6">${escapeHtml(memberStr)}</text>
+    <text x="674" y="117" text-anchor="end" fill="${a.teal}" font-family="${escapeHtml(FONT_MONO)}" font-size="10.8" font-weight="600">open-neuromorphic.org ↗</text>
+  </g>
+  <rect x="0.5" y="0.5" width="699" height="165" rx="10" stroke="${p.border}" stroke-width="1" fill="none" />
+</svg>`;
 }
 
-export function renderNavPill({ label, count, dotColor, width, compact = false }, theme = 'dark') {
+export function renderNavPill({ label, count, dotColor, width }, theme = 'dark') {
   const p = PALETTES[theme];
-  const dotSize = compact ? 6 : 6.5;
   const dotHtml = dotColor
-    ? `<span style="width:${dotSize}px;height:${dotSize}px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span>`
+    ? `<span style="width:5.5px;height:5.5px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span>`
     : '';
   const countHtml = count !== undefined && count !== null && count !== ''
-    ? `<span class="mono" style="font-size:${compact ? '11' : '11.5'}px;font-weight:700;color:${p.muted};margin-left:1px;">${escapeHtml(count)}</span>`
+    ? `<span class="mono" style="font-size:10px;font-weight:700;color:${p.muted};margin-left:1px;">${escapeHtml(count)}</span>`
     : '';
 
-  const h = compact ? 32 : 34;
+  const h = 28;
   const html = `
-  <div style="width:${width}px;height:${h}px;border:1px solid ${p.border};border-radius:999px;background:${p.pillBg};display:inline-flex;align-items:center;justify-content:center;gap:${compact ? 6 : 6.5}px;padding:0 ${compact ? 11 : 12}px;white-space:nowrap;">
+  <div style="width:${width}px;height:${h}px;border:1px solid ${p.border};border-radius:999px;background:${p.pillBg};display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 9px;white-space:nowrap;">
     ${dotHtml}
-    <span style="font-size:${compact ? '11.5' : '12.5'}px;font-weight:600;letter-spacing:0.005em;color:${p.pillText};">${escapeHtml(label)}</span>
+    <span style="font-size:11px;font-weight:600;letter-spacing:0.005em;color:${p.pillText};">${escapeHtml(label)}</span>
     ${countHtml}
   </div>`;
-  const frameH = h + 6;
-  return { width: width + 4, height: frameH, html: wrapPage(width + 4, frameH, theme, html, 2, 3) };
+  return { width: width + 2, height: h + 4, html: wrapPage(width + 2, h + 4, theme, html, '2px 1px') };
 }
 
 export function renderCtaCard(kind, data, theme = 'dark') {
@@ -235,9 +243,10 @@ export function renderCtaCard(kind, data, theme = 'dark') {
     ? `${members.toLocaleString('en-US')}+ practitioners across #hardware, #software &amp; #paper-reading.`
     : `${issuesCount} Mission Board issues across ${projectsCount} repos · ${volunteerCount} volunteer roles.`;
   const cta = isDiscord ? 'Open invite →' : 'Get involved →';
+  const pad = isDiscord ? '0 6px 0 0' : '0 0 0 6px';
 
   const html = `
-  <div style="width:342px;height:118px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};background-image:radial-gradient(circle at 95% 10%, ${glowColor}, transparent 52%);padding:17px 19px 17px 21px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+  <div style="width:344px;height:118px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};background-image:radial-gradient(circle at 95% 10%, ${glowColor}, transparent 52%);padding:17px 19px 17px 21px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
     <div style="position:absolute;top:14px;bottom:14px;left:0;width:3px;border-radius:0 2px 2px 0;background:${accentColor};"></div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
       <div>
@@ -248,7 +257,7 @@ export function renderCtaCard(kind, data, theme = 'dark') {
     </div>
     <p style="font-size:13px;line-height:1.38;color:${p.muted};">${body}</p>
   </div>`;
-  return { width: 348, height: 118, html: wrapPage(348, 118, theme, html, 3) };
+  return { width: 350, height: 118, html: wrapPage(350, 118, theme, html, pad) };
 }
 
 export function renderSectionHeader({ index, title, meta, accent = 'teal' }, theme = 'dark') {
@@ -278,9 +287,9 @@ export function renderSubHeader({ label, meta, accent = 'terracotta' }, theme = 
   <div style="width:700px;height:32px;display:flex;align-items:center;justify-content:space-between;padding-top:6px;">
     <div style="display:flex;align-items:center;gap:8px;">
       <span style="width:6.5px;height:6.5px;border-radius:50%;background:${color};"></span>
-      <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.11em;text-transform:uppercase;color:${p.label};">${escapeHtml(label)}</span>
+      <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${p.label};">${escapeHtml(label)}</span>
     </div>
-    <span class="mono" style="font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:${p.subtle};">${escapeHtml(meta)}</span>
+    <span class="mono" style="font-size:10.5px;letter-spacing:0.04em;text-transform:uppercase;color:${p.subtle};">${escapeHtml(meta)}</span>
   </div>`;
   return { width: 700, height: 32, html: wrapPage(700, 32, theme, html) };
 }
@@ -331,30 +340,34 @@ export function renderKpiCard(kind, data, theme = 'dark') {
       label: 'Discord Community',
       value: `${Number(m.discord_members || 0).toLocaleString('en-US')}+`,
       desc: 'Researchers, engineers & students connecting daily in open channels.',
+      pad: '0 6px 6px 0',
     },
     ecosystem: {
       accent: a.blue,
       label: 'Software Projects',
       value: `${Number(m.software_count || 0)}`,
       desc: `Open-source frameworks & tools catalogued (+ ${Number(m.hardware_count || 0)} hardware platforms).`,
+      pad: '0 0 6px 6px',
     },
     collaboration: {
       accent: a.ochre,
       label: 'Collaboration Network',
       value: `${collabCount}`,
       desc: 'Partner projects & institutions actively collaborating with ONM.',
+      pad: '6px 6px 0 0',
     },
     stewardship: {
       accent: a.plum,
       label: 'Active Initiatives',
       value: `${Number(m.initiatives_active || 0)}`,
       desc: 'Volunteer teams running our directories, workshops, website & operations.',
+      pad: '6px 0 0 6px',
     },
   };
 
   const s = specs[kind];
   const html = `
-  <div style="width:342px;height:132px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};padding:16px 20px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+  <div style="width:344px;height:132px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};padding:16px 20px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
     <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${s.accent};opacity:0.9;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${p.muted};">${s.label}</span>
@@ -368,7 +381,7 @@ export function renderKpiCard(kind, data, theme = 'dark') {
       ${escapeHtml(s.desc)}
     </div>
   </div>`;
-  return { width: 348, height: 138, html: wrapPage(348, 138, theme, html, 3, 3) };
+  return { width: 350, height: 138, html: wrapPage(350, 138, theme, html, s.pad) };
 }
 
 export function renderShortsCard(item, index = 0, theme = 'dark') {
@@ -389,8 +402,12 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
     ? `<img src="${escapeHtml(imgSrc)}" alt="" style="position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%) scale(1.015);display:block;" />`
     : `<div style="width:100%;height:100%;background:radial-gradient(circle at 50% 35%, ${accentColor}26, ${p.canvas} 72%);"></div>`;
 
+  const cardW = 225;
+  const pad = index === 0 ? '0 8px 0 0' : index === 1 ? '0 4px 0 4px' : '0 0 0 8px';
+  const frameW = cardW + 8;
+
   const html = `
-  <div style="width:224px;height:482px;border:1px solid ${p.border};border-radius:10px;background:${p.surface};overflow:hidden;display:flex;flex-direction:column;">
+  <div style="width:${cardW}px;height:482px;border:1px solid ${p.border};border-radius:10px;background:${p.surface};overflow:hidden;display:flex;flex-direction:column;">
     <div style="width:100%;height:396px;position:relative;overflow:hidden;background:${p.canvasDeep};flex-shrink:0;">
       ${thumbHtml}
       <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${accentColor};z-index:3;"></div>
@@ -409,7 +426,7 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
       </div>
     </div>
   </div>`;
-  return { width: 230, height: 482, html: wrapPage(230, 482, theme, html, 3) };
+  return { width: frameW, height: 482, html: wrapPage(frameW, 482, theme, html, pad) };
 }
 
 export function renderRepoPulseInfographic(repoPulse, theme = 'dark') {
@@ -486,7 +503,7 @@ export function renderRepoPulseInfographic(repoPulse, theme = 'dark') {
   return { width: 700, height: 224, html: wrapPage(700, 224, theme, html) };
 }
 
-export function renderActionButton({ label, width, height = 26, variant = 'default' }, theme = 'dark') {
+export function renderActionButton({ label, width, height = 25, variant = 'default' }, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   let bg = p.surfaceSoft;
@@ -504,9 +521,9 @@ export function renderActionButton({ label, width, height = 26, variant = 'defau
     text = a.ochre;
   }
 
-  const fontSize = height >= 34 ? '12' : '11';
+  const fontSize = height >= 32 ? '11.5' : '10.5';
   const html = `
-  <div style="width:${width}px;height:${height}px;border:1px solid ${border};border-radius:999px;background:${bg};display:inline-flex;align-items:center;justify-content:center;padding:0 11px;white-space:nowrap;">
+  <div style="width:${width}px;height:${height}px;border:1px solid ${border};border-radius:999px;background:${bg};display:inline-flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;">
     <span class="mono" style="font-size:${fontSize}px;font-weight:600;letter-spacing:0.02em;color:${text};">${escapeHtml(label)}</span>
   </div>`;
   return { width, height, html: wrapPage(width, height, theme, html) };
@@ -516,22 +533,22 @@ export function renderStatusChip(kind, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   const specs = {
-    open: { label: 'OPEN', width: 66, bg: p.chipOpenBg, border: p.chipOpenBorder, fg: a.sage },
-    draft: { label: 'DRAFT', width: 66, bg: p.chipDraftBg, border: p.chipDraftBorder, fg: a.ochre },
-    merged: { label: 'MERGED', width: 66, bg: p.chipMergedBg, border: p.chipMergedBorder, fg: a.plum },
-    closed: { label: 'CLOSED', width: 66, bg: p.surfaceSoft, border: p.border, fg: p.muted },
-    issue: { label: 'ISSUE', width: 66, bg: p.chipIssueBg, border: p.chipIssueBorder, fg: a.blue },
-    blog: { label: 'BLOG', width: 78, bg: p.chipIssueBg, border: p.chipIssueBorder, fg: a.blue },
-    workshop: { label: 'WORKSHOP', width: 78, bg: p.chipDraftBg, border: p.chipDraftBorder, fg: a.ochre },
-    talk: { label: 'TALK', width: 78, bg: p.chipTealBg, border: p.chipTealBorder, fg: a.teal },
-    hack: { label: 'HACK', width: 78, bg: p.chipTerracottaBg, border: p.chipTerracottaBorder, fg: a.terracotta },
+    open: { label: 'OPEN', width: 64, bg: p.chipOpenBg, border: p.chipOpenBorder, fg: a.sage },
+    draft: { label: 'DRAFT', width: 64, bg: p.chipDraftBg, border: p.chipDraftBorder, fg: a.ochre },
+    merged: { label: 'MERGED', width: 64, bg: p.chipMergedBg, border: p.chipMergedBorder, fg: a.plum },
+    closed: { label: 'CLOSED', width: 64, bg: p.surfaceSoft, border: p.border, fg: p.muted },
+    issue: { label: 'ISSUE', width: 64, bg: p.chipIssueBg, border: p.chipIssueBorder, fg: a.blue },
+    blog: { label: 'BLOG', width: 74, bg: p.chipIssueBg, border: p.chipIssueBorder, fg: a.blue },
+    workshop: { label: 'WORKSHOP', width: 74, bg: p.chipDraftBg, border: p.chipDraftBorder, fg: a.ochre },
+    talk: { label: 'TALK', width: 74, bg: p.chipTealBg, border: p.chipTealBorder, fg: a.teal },
+    hack: { label: 'HACK', width: 74, bg: p.chipTerracottaBg, border: p.chipTerracottaBorder, fg: a.terracotta },
   };
   const s = specs[kind] || specs.closed;
   const html = `
-  <div style="width:${s.width}px;height:22px;border:1px solid ${s.border};border-radius:4px;background:${s.bg};display:inline-flex;align-items:center;justify-content:center;">
-    <span class="mono" style="font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:${s.fg};">${s.label}</span>
+  <div style="width:${s.width}px;height:21px;border:1px solid ${s.border};border-radius:4px;background:${s.bg};display:inline-flex;align-items:center;justify-content:center;">
+    <span class="mono" style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:${s.fg};">${s.label}</span>
   </div>`;
-  return { width: s.width, height: 22, html: wrapPage(s.width, 22, theme, html) };
+  return { width: s.width, height: 21, html: wrapPage(s.width, 21, theme, html) };
 }
 
 export function renderFooterCard(data, theme = 'dark') {
