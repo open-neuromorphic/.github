@@ -222,18 +222,19 @@ function buildNavRow1(data, theme = 'dark') {
     { name: 'nav-software', label: 'Software', count: String(m.software_count || 0), href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', dotColor: a.blue },
     { name: 'nav-hardware', label: 'Hardware', count: String(m.hardware_count || 0), href: links.hardware || 'https://open-neuromorphic.org/neuromorphic-computing/hardware/', dotColor: a.sage },
     { name: 'nav-workshops', label: 'Workshops', count: String(m.events_total || 0), href: links.workshops || 'https://open-neuromorphic.org/workshops/', dotColor: a.ochre },
-    { name: 'nav-contributors', label: 'Contributors', count: String(m.contributors_count || 0), href: links.contributors || 'https://open-neuromorphic.org/contributors/', dotColor: a.terracotta },
   ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, Boolean(item.dotColor)) }));
 }
 
 function buildNavRow2(data, discordUrl, theme = 'dark') {
   const links = data.site?.links || {};
+  const m = data.metrics || {};
   const a = PALETTES[theme].accent;
   return [
     { name: 'nav-discord', label: 'Discord', href: discordUrl, dotColor: a.indigo },
     { name: 'nav-youtube', label: 'YouTube', href: links.youtube_channel || 'https://www.youtube.com/@openneuromorphic', dotColor: a.terracotta },
     { name: 'nav-bluesky', label: 'Bluesky', href: BLUESKY_URL, dotColor: a.blue },
     { name: 'nav-linkedin', label: 'LinkedIn', href: LINKEDIN_URL, dotColor: a.teal },
+    { name: 'nav-contributors', label: 'Contributors', count: String(m.contributors_count || 0), href: links.contributors || 'https://open-neuromorphic.org/contributors/', dotColor: a.ochre },
   ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, Boolean(item.dotColor)) }));
 }
 
@@ -292,7 +293,7 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
 
   lines.push(`<p align="center">`);
   lines.push(`  ${navRow1.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 2), height: '32', href: it.href, hashes, assetsBase })).join(' ')}<br/>`);
-  lines.push(`  ${navRow2.map((it) => pictureTag({ name: it.name, alt: it.label, width: String(it.width + 2), height: '32', href: it.href, hashes, assetsBase })).join(' ')}`);
+  lines.push(`  ${navRow2.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 2), height: '32', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
   lines.push('');
 
