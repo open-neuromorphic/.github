@@ -703,9 +703,9 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
     <div style="width:100%;height:396px;position:relative;overflow:hidden;background:${p.canvasDeep};flex-shrink:0;">
       ${thumbHtml}
       <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${accentColor};z-index:3;"></div>
-      <div style="position:absolute;top:9px;right:9px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(15,22,29,0.86);border:1px solid rgba(242,239,232,0.24);">
-        <svg width="8" height="8" viewBox="0 0 24 24" fill="${accentColor}"><path d="M8 5v14l11-7z"/></svg>
-        <span class="mono" style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:#f2efe8;">SHORT</span>
+      <div style="position:absolute;top:10px;right:10px;z-index:3;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px 0 10px;border-radius:999px;background:rgba(15,22,29,0.88);border:1px solid rgba(242,239,232,0.32);">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="${accentColor}" style="display:block;flex-shrink:0;transform:translateY(-0.5px);"><path d="M2.5 1.4L10.6 6L2.5 10.6Z"/></svg>
+        <span class="mono" style="font-size:10.5px;font-weight:700;line-height:1;letter-spacing:0.1em;color:#f2efe8;transform:translateY(1.5px);">SHORT</span>
       </div>
     </div>
     <div style="flex:1;padding:11px 12px 12px;border-top:1px solid ${p.rule};display:flex;flex-direction:column;justify-content:space-between;background:${p.surface};">
