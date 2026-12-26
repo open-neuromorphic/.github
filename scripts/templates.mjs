@@ -577,8 +577,35 @@ function buildScrollingBarsSvg(color) {
 }
 
 function buildCommunityBarsSvg(color) {
-  const heights = [7, 12, 9, 16, 11, 19, 14, 21, 16, 24, 20, 26];
-  const rects = heights.map((h, i) => `<rect x="${fmtNum(i * 5.6, 1)}" y="${27 - h}" width="3.2" height="${h}" rx="1" fill="${color}" opacity="${fmtNum(0.28 + (i / heights.length) * 0.72, 2)}" />`);
+  const baseHeights = [7, 12, 9, 15.5, 11, 18.5, 13.5, 20.5, 15.5, 22.5, 18.5, 23.5];
+  const steps = 24;
+  const dur = '7.2s';
+
+  const rects = baseHeights.map((baseH, i) => {
+    const baseOp = 0.26 + (i / baseHeights.length) * 0.64;
+    const boost = 1.8 + (i / (baseHeights.length - 1)) * 1.9;
+    const ys = [];
+    const hs = [];
+    const ops = [];
+
+    for (let k = 0; k <= steps; k++) {
+      const u = k === steps ? 0 : k / steps;
+      const wave = Math.pow(0.5 * (1 + Math.cos(2 * Math.PI * (u - i / 16))), 4);
+      const h = baseH + boost * wave;
+      const y = 27 - h;
+      const op = Math.min(1, baseOp + 0.26 * wave);
+      ys.push(fmtNum(y, 1));
+      hs.push(fmtNum(h, 1));
+      ops.push(fmtNum(op, 2));
+    }
+
+    return `<rect x="${fmtNum(i * 5.6, 1)}" y="${ys[0]}" width="3.2" height="${hs[0]}" rx="1" fill="${color}" opacity="${ops[0]}">
+        <animate attributeName="y" values="${ys.join(';')}" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="height" values="${hs.join(';')}" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="${ops.join(';')}" dur="${dur}" repeatCount="indefinite" />
+      </rect>`;
+  });
+
   return `<g transform="translate(256, 49)">${rects.join('')}</g>`;
 }
 
