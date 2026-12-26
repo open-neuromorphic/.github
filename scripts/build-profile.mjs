@@ -22,6 +22,9 @@ const DISCORD_INVITE_CODE = 'C9bzWgNmqk';
 const DISCORD_API_URL = `https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`;
 const YOUTUBE_CHANNEL_ID = 'UCMngddCerS2ZOGO5pmaaIUA';
 const YOUTUBE_SHORTS_RSS = `https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH${YOUTUBE_CHANNEL_ID.slice(2)}`;
+const BLUESKY_URL = 'https://bsky.app/profile/openneuromorphic.bsky.social';
+const LINKEDIN_URL = 'https://www.linkedin.com/company/open-neuromorphic';
+const INITIATIVES_URL = 'https://open-neuromorphic.org/neuromorphic-computing/initiatives/';
 const WEBSITE_OPEN_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/open-neuromorphic.github.io/pulls?state=open&per_page=100';
 const WEBSITE_OPEN_ISSUES_URL = 'https://api.github.com/search/issues?q=repo:open-neuromorphic/open-neuromorphic.github.io+is:issue+is:open&per_page=1';
 const COMMS_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/communications/pulls?state=all&per_page=15';
@@ -128,6 +131,12 @@ function escapeHtml(text) {
     .replaceAll("'", '&#39;');
 }
 
+function nonBreakingSlug(text) {
+  return escapeHtml(text)
+    .replaceAll('-', '&#8209;')
+    .replaceAll('/', '&#8288;/&#8288;');
+}
+
 function pictureTag({ name, alt, width, height, href, hashes, assetsBase, align = 'middle' }) {
   const verDark = hashes[`${name}-dark`] ? `?v=${hashes[`${name}-dark`]}` : '';
   const verLight = hashes[`${name}-light`] ? `?v=${hashes[`${name}-light`]}` : '';
@@ -167,6 +176,7 @@ function mergeChronologicalDispatches(data, limit = 6) {
   for (const a of (Array.isArray(data.recent_articles) ? data.recent_articles : [])) {
     items.push({
       date: String(a.date || '').slice(0, 10),
+      chip: 'blog',
       kind: 'BLOG',
       action: 'read',
       title: a.title || '',
@@ -174,14 +184,12 @@ function mergeChronologicalDispatches(data, limit = 6) {
     });
   }
   for (const e of (Array.isArray(data.recent_events) ? data.recent_events : [])) {
-    const kind = e.event_type === 'student-talks'
-      ? 'TALK'
-      : e.event_type === 'hacking-hours'
-        ? 'HACK'
-        : 'WORKSHOP';
+    const isTalk = e.event_type === 'student-talks';
+    const isHack = e.event_type === 'hacking-hours';
     items.push({
       date: String(e.date || '').slice(0, 10),
-      kind,
+      chip: isTalk ? 'talk' : isHack ? 'hack' : 'workshop',
+      kind: isTalk ? 'TALK' : isHack ? 'HACK' : 'WORKSHOP',
       action: 'watch',
       title: e.title || '',
       url: e.url || '',
@@ -194,38 +202,47 @@ function mergeChronologicalDispatches(data, limit = 6) {
 }
 
 function estimatePillWidth(label, count, hasDot = false, compact = false) {
-  const charW = compact ? 6.2 : 6.9;
-  const countW = compact ? 6.4 : 6.8;
-  const pad = compact ? 24 : 28;
-  const dotW = hasDot ? (compact ? 11 : 13) : 0;
+  const charW = compact ? 6.6 : 7.3;
+  const countW = compact ? 6.8 : 7.2;
+  const pad = compact ? 24 : 26;
+  const dotW = hasDot ? (compact ? 12 : 13) : 0;
   const base = label.length * charW + (count !== undefined && count !== null && count !== '' ? String(count).length * countW + 8 : 0);
-  return Math.max(compact ? 72 : 76, Math.round(base + pad + dotW));
+  return Math.max(compact ? 76 : 82, Math.round(base + pad + dotW));
 }
 
-function buildNavItems(data, discordUrl, theme = 'dark') {
+function buildNavRow1(data, theme = 'dark') {
   const links = data.site?.links || {};
   const m = data.metrics || {};
   const gov = data.governance || {};
   const a = PALETTES[theme].accent;
   return [
     { name: 'nav-website', label: 'Website', href: data.site?.url || 'https://open-neuromorphic.org/', dotColor: a.teal },
-    { name: 'nav-discord', label: 'Discord', href: discordUrl, dotColor: a.indigo },
+    { name: 'nav-governance', label: 'Governance', href: gov.communications_repo || 'https://github.com/open-neuromorphic/communications', dotColor: a.plum },
     { name: 'nav-software', label: 'Software', count: String(m.software_count || 0), href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', dotColor: a.blue },
     { name: 'nav-hardware', label: 'Hardware', count: String(m.hardware_count || 0), href: links.hardware || 'https://open-neuromorphic.org/neuromorphic-computing/hardware/', dotColor: a.sage },
     { name: 'nav-workshops', label: 'Workshops', count: String(m.events_total || 0), href: links.workshops || 'https://open-neuromorphic.org/workshops/', dotColor: a.ochre },
-    { name: 'nav-governance', label: 'Governance', href: gov.communications_repo || 'https://github.com/open-neuromorphic/communications', dotColor: a.plum },
+  ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, Boolean(item.dotColor)) }));
+}
+
+function buildNavRow2(data, discordUrl, theme = 'dark') {
+  const links = data.site?.links || {};
+  const a = PALETTES[theme].accent;
+  return [
+    { name: 'nav-discord', label: 'Discord', href: discordUrl, dotColor: a.indigo },
     { name: 'nav-youtube', label: 'YouTube', href: links.youtube_channel || 'https://www.youtube.com/@openneuromorphic', dotColor: a.terracotta },
+    { name: 'nav-bluesky', label: 'Bluesky', href: BLUESKY_URL, dotColor: a.blue },
+    { name: 'nav-linkedin', label: 'LinkedIn', href: LINKEDIN_URL, dotColor: a.teal },
   ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, Boolean(item.dotColor)) }));
 }
 
 function buildGovDocItems(data) {
   const gov = data.governance || {};
   return [
-    { name: 'gov-charter', label: 'Organisational Charter', href: gov.charter_url || 'https://open-neuromorphic.org/about/governance/organisational-charter/' },
-    { name: 'gov-open-def', label: 'Open Definition Policy', href: 'https://github.com/open-neuromorphic/communications/blob/main/docs/policies/open-definition.md' },
+    { name: 'gov-charter', label: 'Charter', href: gov.charter_url || 'https://open-neuromorphic.org/about/governance/organisational-charter/' },
+    { name: 'gov-open-def', label: 'Open Definition', href: 'https://github.com/open-neuromorphic/communications/blob/main/docs/policies/open-definition.md' },
     { name: 'gov-leadership', label: 'Core Leadership', count: String(gov.core_leadership_count || 0), href: gov.governance_url || 'https://open-neuromorphic.org/about/governance/' },
     { name: 'gov-voting', label: 'Voting Members', count: String(gov.voting_members_count || 0), href: gov.governance_url || 'https://open-neuromorphic.org/about/governance/' },
-  ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, false) }));
+  ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, false, true) }));
 }
 
 function buildRepoPulseItems(repoPulse, theme = 'dark') {
@@ -261,7 +278,8 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
   const issues = Array.isArray(data.mission_board?.featured_issues)
     ? data.mission_board.featured_issues.slice(0, 5)
     : [];
-  const navItems = buildNavItems(data, discordUrl, 'dark');
+  const navRow1 = buildNavRow1(data, 'dark');
+  const navRow2 = buildNavRow2(data, discordUrl, 'dark');
   const govDocs = buildGovDocItems(data);
   const pulseItems = buildRepoPulseItems(repoPulse, 'dark');
 
@@ -271,7 +289,8 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
   lines.push('');
 
   lines.push(`<p align="center">`);
-  lines.push(`  ${navItems.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 4), height: '34', href: it.href, hashes, assetsBase })).join(' ')}`);
+  lines.push(`  ${navRow1.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 4), height: '40', href: it.href, hashes, assetsBase })).join(' ')}<br/>`);
+  lines.push(`  ${navRow2.map((it) => pictureTag({ name: it.name, alt: it.label, width: String(it.width + 4), height: '40', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
   lines.push('');
 
@@ -283,10 +302,11 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
 
   lines.push(`<p align="center">${pictureTag({ name: 'sec-ecosystem', alt: '01 Ecosystem & Scale', width: '100%', hashes, assetsBase })}</p>`);
   lines.push(`<p align="center">${[
-    pictureTag({ name: 'kpi-community', alt: `Discord Community: ${m.discord_members || 0}+ researchers, engineers & students`, width: '24.8%', href: discordUrl, hashes, assetsBase }),
-    pictureTag({ name: 'kpi-ecosystem', alt: `Software Projects: ${m.software_count || 0} open frameworks & tools catalogued`, width: '24.8%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes, assetsBase }),
-    pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${cn.count || 0} partner projects & institutions`, width: '24.8%', href: supportersUrl, hashes, assetsBase }),
-    pictureTag({ name: 'kpi-stewardship', alt: `Active Initiatives: ${m.initiatives_active || 0} community-led working groups`, width: '24.8%', href: missionBoardUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-community', alt: `Discord Community: ${m.discord_members || 0}+ researchers, engineers & students`, width: '49.5%', href: discordUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-ecosystem', alt: `Software Projects: ${m.software_count || 0} open frameworks & tools catalogued`, width: '49.5%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes, assetsBase }),
+  ].join('')}<br/>${[
+    pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${cn.count || 0} partner projects & institutions`, width: '49.5%', href: supportersUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-stewardship', alt: `Active Initiatives: ${m.initiatives_active || 0} volunteer operational teams`, width: '49.5%', href: INITIATIVES_URL, hashes, assetsBase }),
   ].join('')}</p>`);
 
   if (shorts.length > 0) {
@@ -295,10 +315,10 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
   }
   lines.push('');
 
-  lines.push(`<p align="center">${pictureTag({ name: 'sec-pulse', alt: '02 Active Repository Pulse — Website & Governance', width: '100%', hashes, assetsBase })}</p>`);
+  lines.push(`<p align="center">${pictureTag({ name: 'sec-pulse', alt: '02 Repository Pulse — Website & Governance', width: '100%', hashes, assetsBase })}</p>`);
   lines.push(`<p align="center">${pictureTag({ name: 'repo-pulse-infographic', alt: 'Open PRs and open issues for open-neuromorphic.github.io (Website) and communications (Governance)', width: '100%', hashes, assetsBase })}</p>`);
   lines.push(`<p align="center">`);
-  lines.push(`  ${pulseItems.map((it) => pictureTag({ name: it.name, alt: `${it.label} (${it.count})`, width: String(it.width + 4), height: '32', href: it.href, hashes, assetsBase })).join(' ')}`);
+  lines.push(`  ${pulseItems.map((it) => pictureTag({ name: it.name, alt: `${it.label} (${it.count})`, width: String(it.width + 4), height: '38', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
   lines.push('');
 
@@ -309,13 +329,13 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
     lines.push(`  <tbody>`);
     for (const item of dispatches) {
       const btnName = item.action === 'watch' ? 'btn-watch' : 'btn-read';
-      const btnW = item.action === 'watch' ? '74' : '68';
+      const btnW = item.action === 'watch' ? '78' : '72';
       const btnAlt = item.action === 'watch' ? `Watch: ${item.title}` : `Read: ${item.title}`;
       lines.push(`    <tr>`);
-      lines.push(`      <td nowrap><code>${escapeHtml(item.date)}</code></td>`);
-      lines.push(`      <td nowrap><sub><b>${escapeHtml(item.kind)}</b></sub></td>`);
+      lines.push(`      <td width="94" nowrap>${pictureTag({ name: `type-${item.chip}`, alt: item.kind, width: '78', height: '22', hashes, assetsBase })}</td>`);
       lines.push(`      <td><strong>${escapeHtml(item.title)}</strong></td>`);
-      lines.push(`      <td align="right" width="90" nowrap>${pictureTag({ name: btnName, alt: btnAlt, width: btnW, height: '24', href: item.url, hashes, assetsBase })}</td>`);
+      lines.push(`      <td nowrap><code>${nonBreakingSlug(item.date)}</code></td>`);
+      lines.push(`      <td align="right" width="92" nowrap>${pictureTag({ name: btnName, alt: btnAlt, width: btnW, height: '26', href: item.url, hashes, assetsBase })}</td>`);
       lines.push(`    </tr>`);
     }
     lines.push(`  </tbody>`);
@@ -331,10 +351,9 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
     for (const pr of govPrs) {
       const st = prStatusKey(pr);
       lines.push(`    <tr>`);
-      lines.push(`      <td width="82" nowrap>${pictureTag({ name: `status-${st}`, alt: st.toUpperCase(), width: '62', height: '20', hashes, assetsBase })}</td>`);
-      lines.push(`      <td nowrap><code>#${pr.number}</code></td>`);
-      lines.push(`      <td>${escapeHtml(pr.title)}</td>`);
-      lines.push(`      <td align="right" width="84" nowrap>${pictureTag({ name: 'btn-view', alt: `View PR #${pr.number}`, width: '66', height: '24', href: pr.html_url, hashes, assetsBase })}</td>`);
+      lines.push(`      <td width="82" nowrap>${pictureTag({ name: `status-${st}`, alt: st.toUpperCase(), width: '66', height: '22', hashes, assetsBase })}</td>`);
+      lines.push(`      <td>${escapeHtml(pr.title)} &nbsp;<sub><code>#${pr.number}</code></sub></td>`);
+      lines.push(`      <td align="right" width="88" nowrap>${pictureTag({ name: 'btn-view', alt: `View PR #${pr.number}`, width: '72', height: '26', href: pr.html_url, hashes, assetsBase })}</td>`);
       lines.push(`    </tr>`);
     }
     lines.push(`  </tbody>`);
@@ -347,18 +366,16 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
     for (const iss of govIssues) {
       const upd = String(iss.updated_at || '').slice(0, 10);
       lines.push(`    <tr>`);
-      lines.push(`      <td width="82" nowrap>${pictureTag({ name: 'status-issue', alt: 'ISSUE', width: '62', height: '20', hashes, assetsBase })}</td>`);
-      lines.push(`      <td nowrap><code>#${iss.number}</code></td>`);
-      lines.push(`      <td>${escapeHtml(iss.title)}</td>`);
-      lines.push(`      <td nowrap><sub><code>${escapeHtml(upd)}</code></sub></td>`);
-      lines.push(`      <td align="right" width="84" nowrap>${pictureTag({ name: 'btn-view', alt: `View issue #${iss.number}`, width: '66', height: '24', href: iss.html_url, hashes, assetsBase })}</td>`);
+      lines.push(`      <td width="82" nowrap>${pictureTag({ name: 'status-issue', alt: 'ISSUE', width: '66', height: '22', hashes, assetsBase })}</td>`);
+      lines.push(`      <td>${escapeHtml(iss.title)} &nbsp;<sub><code>#${iss.number}</code></sub> &nbsp;<sub><code>${nonBreakingSlug(upd)}</code></sub></td>`);
+      lines.push(`      <td align="right" width="88" nowrap>${pictureTag({ name: 'btn-view', alt: `View issue #${iss.number}`, width: '72', height: '26', href: iss.html_url, hashes, assetsBase })}</td>`);
       lines.push(`    </tr>`);
     }
     lines.push(`  </tbody>`);
     lines.push(`</table>`);
   }
   lines.push(`<p align="center">`);
-  lines.push(`  ${govDocs.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 4), height: '34', href: it.href, hashes, assetsBase })).join(' ')}`);
+  lines.push(`  ${govDocs.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 4), height: '38', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
   lines.push('');
 
@@ -370,15 +387,15 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
     for (const iss of issues) {
       const tagText = iss.tags && iss.tags.length > 0 ? ` &nbsp;<sub><code>${escapeHtml(iss.tags[0])}</code></sub>` : '';
       lines.push(`    <tr>`);
-      lines.push(`      <td nowrap><code>${escapeHtml(iss.repo)}</code></td>`);
+      lines.push(`      <td nowrap><code>${nonBreakingSlug(iss.repo)}</code></td>`);
       lines.push(`      <td>${escapeHtml(iss.title)}${tagText}</td>`);
-      lines.push(`      <td align="right" width="86" nowrap>${pictureTag({ name: 'btn-issue', alt: `Open issue in ${iss.repo}`, width: '68', height: '24', href: iss.url, hashes, assetsBase })}</td>`);
+      lines.push(`      <td align="right" width="90" nowrap>${pictureTag({ name: 'btn-issue', alt: `Open issue in ${iss.repo}`, width: '74', height: '26', href: iss.url, hashes, assetsBase })}</td>`);
       lines.push(`    </tr>`);
     }
     lines.push(`  </tbody>`);
     lines.push(`</table>`);
     lines.push('');
-    lines.push(`<p align="center">${pictureTag({ name: 'btn-mission-all', alt: `Browse all ${m.mission_board_issues_count || issues.length} curated issues on the Mission Board`, width: '316', height: '34', href: missionBoardUrl, hashes, assetsBase })}</p>`);
+    lines.push(`<p align="center">${pictureTag({ name: 'btn-mission-all', alt: `Browse all ${m.mission_board_issues_count || issues.length} curated issues on the Mission Board`, width: '332', height: '36', href: missionBoardUrl, hashes, assetsBase })}</p>`);
     lines.push('');
   }
 
@@ -410,10 +427,17 @@ async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
 
   const jobs = [
     { name: 'hero', render: (t) => renderHeroCard(data, t) },
-    ...buildNavItems(data, discordUrl, 'dark').map((it, idx) => ({
+    ...buildNavRow1(data, 'dark').map((it, idx) => ({
       name: it.name,
       render: (t) => {
-        const themed = buildNavItems(data, discordUrl, t)[idx];
+        const themed = buildNavRow1(data, t)[idx];
+        return renderNavPill({ label: themed.label, count: themed.count, dotColor: themed.dotColor, width: themed.width }, t);
+      },
+    })),
+    ...buildNavRow2(data, discordUrl, 'dark').map((it, idx) => ({
+      name: it.name,
+      render: (t) => {
+        const themed = buildNavRow2(data, discordUrl, t)[idx];
         return renderNavPill({ label: themed.label, count: themed.count, dotColor: themed.dotColor, width: themed.width }, t);
       },
     })),
@@ -443,19 +467,23 @@ async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
     { name: 'sub-gov-issues', render: (t) => renderSubHeader({ label: 'Recent Issue Queue Activity', meta: 'Sorted by last updated', accent: 'blue' }, t) },
     ...govDocs.map((it) => ({
       name: it.name,
-      render: (t) => renderNavPill({ label: it.label, count: it.count, width: it.width }, t),
+      render: (t) => renderNavPill({ label: it.label, count: it.count, width: it.width, compact: true }, t),
     })),
     { name: 'sec-mission', render: (t) => renderSectionHeader({ index: '05', title: 'Mission Board', meta: `${m.mission_board_issues_count || 0} open · ${m.mission_board_projects_count || 0} repos`, accent: 'ochre' }, t) },
-    { name: 'btn-read', render: (t) => renderActionButton({ label: 'Read ↗', width: 68, height: 24 }, t) },
-    { name: 'btn-watch', render: (t) => renderActionButton({ label: 'Watch ↗', width: 74, height: 24 }, t) },
-    { name: 'btn-view', render: (t) => renderActionButton({ label: 'View ↗', width: 66, height: 24 }, t) },
-    { name: 'btn-issue', render: (t) => renderActionButton({ label: 'Issue ↗', width: 68, height: 24 }, t) },
-    { name: 'btn-mission-all', render: (t) => renderActionButton({ label: `Browse all ${m.mission_board_issues_count || 0} Mission Board issues →`, width: 316, height: 34, variant: 'teal' }, t) },
+    { name: 'btn-read', render: (t) => renderActionButton({ label: 'Read ↗', width: 72, height: 26 }, t) },
+    { name: 'btn-watch', render: (t) => renderActionButton({ label: 'Watch ↗', width: 78, height: 26 }, t) },
+    { name: 'btn-view', render: (t) => renderActionButton({ label: 'View ↗', width: 72, height: 26 }, t) },
+    { name: 'btn-issue', render: (t) => renderActionButton({ label: 'Issue ↗', width: 74, height: 26 }, t) },
+    { name: 'btn-mission-all', render: (t) => renderActionButton({ label: `Browse all ${m.mission_board_issues_count || 0} Mission Board issues →`, width: 332, height: 36, variant: 'teal' }, t) },
     { name: 'status-open', render: (t) => renderStatusChip('open', t) },
     { name: 'status-draft', render: (t) => renderStatusChip('draft', t) },
     { name: 'status-merged', render: (t) => renderStatusChip('merged', t) },
     { name: 'status-closed', render: (t) => renderStatusChip('closed', t) },
     { name: 'status-issue', render: (t) => renderStatusChip('issue', t) },
+    { name: 'type-blog', render: (t) => renderStatusChip('blog', t) },
+    { name: 'type-workshop', render: (t) => renderStatusChip('workshop', t) },
+    { name: 'type-talk', render: (t) => renderStatusChip('talk', t) },
+    { name: 'type-hack', render: (t) => renderStatusChip('hack', t) },
     { name: 'footer', render: (t) => renderFooterCard(data, t) },
   ];
 
