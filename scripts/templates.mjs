@@ -867,7 +867,7 @@ export function renderFooterCard(data, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   const html = `
-  <div style="width:700px;height:126px;border:1px solid ${p.border};border-radius:10px;background:${p.canvas};background-image:radial-gradient(circle at 8% 50%, ${p.glowPrimary}, transparent 35%),radial-gradient(circle at 92% 50%, ${p.glowSecondary}, transparent 35%);padding:22px 26px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+  <div style="width:700px;height:126px;border:1px solid ${p.border};border-top:none;border-radius:0 0 10px 10px;background:${p.canvas};background-image:radial-gradient(circle at 8% 50%, ${p.glowPrimary}, transparent 35%),radial-gradient(circle at 92% 50%, ${p.glowSecondary}, transparent 35%);padding:22px 26px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
     ${spectrumHairline(a, 2)}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;">
       <div>
