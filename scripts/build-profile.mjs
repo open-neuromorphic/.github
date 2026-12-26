@@ -222,6 +222,7 @@ function buildNavRow1(data, theme = 'dark') {
     { name: 'nav-software', label: 'Software', count: String(m.software_count || 0), href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', dotColor: a.blue },
     { name: 'nav-hardware', label: 'Hardware', count: String(m.hardware_count || 0), href: links.hardware || 'https://open-neuromorphic.org/neuromorphic-computing/hardware/', dotColor: a.sage },
     { name: 'nav-workshops', label: 'Workshops', count: String(m.events_total || 0), href: links.workshops || 'https://open-neuromorphic.org/workshops/', dotColor: a.ochre },
+    { name: 'nav-contributors', label: 'Contributors', count: String(m.contributors_count || 0), href: links.contributors || 'https://open-neuromorphic.org/contributors/', dotColor: a.terracotta },
   ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, Boolean(item.dotColor)) }));
 }
 
