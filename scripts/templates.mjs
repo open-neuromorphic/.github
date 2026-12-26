@@ -146,7 +146,6 @@ export function renderHeroSvg(data, theme = 'dark') {
   const a = p.accent;
   const members = Number(data.metrics?.discord_members || 0);
   const memberStr = members > 0 ? `${members.toLocaleString('en-US')}+` : '3,300+';
-  const dotX = Math.max(536, Math.round(674 - memberStr.length * 14.5 - 12));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="166" viewBox="0 0 700 166" fill="none" role="img" aria-label="Open Neuromorphic — ${escapeHtml(memberStr)} Discord members">
   <defs>
@@ -190,15 +189,16 @@ export function renderHeroSvg(data, theme = 'dark') {
 
     <line x1="510" y1="36" x2="510" y2="130" stroke="${p.rule}" stroke-width="1" />
 
-    <text x="674" y="54" text-anchor="end" fill="${p.subtle}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.3">DISCORD</text>
-
     <g>
-      <circle cx="${dotX}" cy="83" r="4.2" fill="${p.liveDot}" opacity="0.75">
-        <animate attributeName="r" values="4.2;10.5;4.2" keyTimes="0;0.7;1" dur="2.4s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.72;0;0" keyTimes="0;0.7;1" dur="2.4s" repeatCount="indefinite" />
+      <circle cx="611" cy="50.5" r="3" fill="${p.liveDot}" opacity="0.7">
+        <animate attributeName="r" values="3;7.8;3" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.68;0;0" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
       </circle>
-      <circle cx="${dotX}" cy="83" r="4.2" fill="${p.liveDot}" />
+      <circle cx="611" cy="50.5" r="3" fill="${p.liveDot}">
+        <animate attributeName="opacity" values="1;0.55;1" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" />
+      </circle>
     </g>
+    <text x="674" y="54" text-anchor="end" fill="${p.subtle}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.3">DISCORD</text>
 
     <text x="674" y="93" text-anchor="end" fill="${p.fg}" font-family="${escapeHtml(FONT_SANS)}" font-size="29" font-weight="700" letter-spacing="-0.6">${escapeHtml(memberStr)}</text>
     <text x="674" y="117" text-anchor="end" fill="${a.teal}" font-family="${escapeHtml(FONT_MONO)}" font-size="10.8" font-weight="600">open-neuromorphic.org ↗</text>
@@ -218,10 +218,12 @@ export function renderNavPill({ label, count, dotColor, width }, theme = 'dark')
 
   const h = 28;
   const html = `
-  <div style="width:${width}px;height:${h}px;border:1px solid ${p.border};border-radius:999px;background:${p.pillBg};display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 9px;white-space:nowrap;">
+  <div style="width:${width}px;height:${h}px;border:1px solid ${p.border};border-radius:999px;background:${p.pillBg};display:inline-flex;align-items:center;justify-content:center;gap:5.5px;padding:0 9px;white-space:nowrap;">
     ${dotHtml}
-    <span style="font-size:11px;font-weight:600;letter-spacing:0.005em;color:${p.pillText};">${escapeHtml(label)}</span>
-    ${countHtml}
+    <span style="display:inline-flex;align-items:baseline;gap:5px;line-height:1;">
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.005em;color:${p.pillText};">${escapeHtml(label)}</span>
+      ${countHtml}
+    </span>
   </div>`;
   return { width: width + 2, height: h + 4, html: wrapPage(width + 2, h + 4, theme, html, '2px 1px') };
 }
