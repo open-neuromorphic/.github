@@ -55,8 +55,42 @@
   </tbody>
 </table>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-governance-dark.png?v=b3bd10de"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-governance-light.png?v=5c28524d"><img alt="04 Open Governance" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-governance-light.png?v=5c28524d" width="100%" align="middle"></picture></p>
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-gov-prs-dark.png?v=16b7386e"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-gov-prs-light.png?v=02c26ad5"><img alt="Recent Pull Requests — Policy ratification &amp; formal decisions" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-gov-prs-light.png?v=02c26ad5" width="100%" align="middle"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-mission-dark.png?v=570ec6a0"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-mission-light.png?v=0af8caca"><img alt="04 Mission Board — Good First &amp; Help Wanted Issues" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-mission-light.png?v=0af8caca" width="100%" align="middle"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-mission-dark.png?v=e05a05a1"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-mission-light.png?v=02ae1af6"><img alt="Featured Good First &amp; Help Wanted Issues — Signal-boosting Collaboration Network partners" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-mission-light.png?v=02ae1af6" width="100%" align="middle"></picture></p>
+<table>
+  <tbody>
+    <tr>
+      <td nowrap><small><code>aestream&#8288;/&#8288;aestream</code></small></td>
+      <td><small>Test AEStream on Windows &nbsp;<code>enhancement</code></small></td>
+      <td align="right" width="86" nowrap><a href="https://github.com/aestream/aestream/issues/94"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in aestream/aestream" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
+    </tr>
+    <tr>
+      <td nowrap><small><code>bindsnet&#8288;/&#8288;bindsnet</code></small></td>
+      <td><small>Possible future addition to the Reinforcement Learning rules and examples  &nbsp;<code>enhancement</code></small></td>
+      <td align="right" width="86" nowrap><a href="https://github.com/BindsNET/bindsnet/issues/251"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in bindsnet/bindsnet" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
+    </tr>
+    <tr>
+      <td nowrap><small><code>aestream&#8288;/&#8288;faery</code></small></td>
+      <td><small>Add UDP I/O &nbsp;<code>enhancement</code></small></td>
+      <td align="right" width="86" nowrap><a href="https://github.com/aestream/faery/issues/3"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in aestream/faery" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
+    </tr>
+    <tr>
+      <td nowrap><small><code>genn&#8209;team&#8288;/&#8288;genn</code></small></td>
+      <td><small>Add userprojects to Jenkins &nbsp;<code>enhancement</code></small></td>
+      <td align="right" width="86" nowrap><a href="https://github.com/genn-team/genn/issues/226"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in genn-team/genn" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
+    </tr>
+    <tr>
+      <td nowrap><small><code>genn&#8209;team&#8288;/&#8288;ml_genn</code></small></td>
+      <td><small>Optimise memory layout of &#39;timestep&#39; ring-buffers &nbsp;<code>enhancement</code></small></td>
+      <td align="right" width="86" nowrap><a href="https://github.com/genn-team/ml_genn/issues/215"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in genn-team/ml_genn" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p align="center"><a href="https://open-neuromorphic.org/getting-involved/solving-neuromorphic-computings-key-challenges/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-mission-all-dark.png?v=27f3c006"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-mission-all-light.png?v=777fb6d5"><img alt="Browse all 27 curated issues on the Mission Board" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-mission-all-light.png?v=777fb6d5" width="322" height="34" align="middle"></picture></a></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-governance-dark.png?v=d96ee018"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-governance-light.png?v=04fdafff"><img alt="05 Open Governance" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-governance-light.png?v=04fdafff" width="100%" align="middle"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-gov-prs-dark.png?v=16b7386e"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-gov-prs-light.png?v=02c26ad5"><img alt="Recent Pull Requests — Where policies are set &amp; action is taken" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sub-gov-prs-light.png?v=02c26ad5" width="100%" align="middle"></picture></p>
 <table>
   <tbody>
     <tr>
@@ -104,39 +138,5 @@
 <p align="center">
   <a href="https://open-neuromorphic.org/about/governance/organisational-charter/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-charter-dark.png?v=08535335"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-charter-light.png?v=432b45a8"><img alt="Charter" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-charter-light.png?v=432b45a8" width="68" height="32" align="middle"></picture></a> <a href="https://github.com/open-neuromorphic/communications/blob/main/docs/policies/open-definition.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-open-def-dark.png?v=4754f1cd"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-open-def-light.png?v=e8021a98"><img alt="Open Definition" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-open-def-light.png?v=e8021a98" width="115" height="32" align="middle"></picture></a> <a href="https://open-neuromorphic.org/about/governance/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-leadership-dark.png?v=7a48ca6b"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-leadership-light.png?v=e13d47b0"><img alt="Core Leadership (3)" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-leadership-light.png?v=e13d47b0" width="127" height="32" align="middle"></picture></a> <a href="https://open-neuromorphic.org/about/governance/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-voting-dark.png?v=f3d5c35d"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-voting-light.png?v=2ed6cdfa"><img alt="Voting Members (14)" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/gov-voting-light.png?v=2ed6cdfa" width="127" height="32" align="middle"></picture></a>
 </p>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-mission-dark.png?v=50b2694c"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-mission-light.png?v=ac6053bd"><img alt="05 Mission Board — Good First &amp; Help Wanted Issues" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/sec-mission-light.png?v=ac6053bd" width="100%" align="middle"></picture></p>
-
-<table>
-  <tbody>
-    <tr>
-      <td nowrap><small><code>aestream&#8288;/&#8288;aestream</code></small></td>
-      <td><small>Test AEStream on Windows &nbsp;<code>enhancement</code></small></td>
-      <td align="right" width="86" nowrap><a href="https://github.com/aestream/aestream/issues/94"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in aestream/aestream" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
-    </tr>
-    <tr>
-      <td nowrap><small><code>bindsnet&#8288;/&#8288;bindsnet</code></small></td>
-      <td><small>Possible future addition to the Reinforcement Learning rules and examples  &nbsp;<code>enhancement</code></small></td>
-      <td align="right" width="86" nowrap><a href="https://github.com/BindsNET/bindsnet/issues/251"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in bindsnet/bindsnet" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
-    </tr>
-    <tr>
-      <td nowrap><small><code>aestream&#8288;/&#8288;faery</code></small></td>
-      <td><small>Add UDP I/O &nbsp;<code>enhancement</code></small></td>
-      <td align="right" width="86" nowrap><a href="https://github.com/aestream/faery/issues/3"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in aestream/faery" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
-    </tr>
-    <tr>
-      <td nowrap><small><code>genn&#8209;team&#8288;/&#8288;genn</code></small></td>
-      <td><small>Add userprojects to Jenkins &nbsp;<code>enhancement</code></small></td>
-      <td align="right" width="86" nowrap><a href="https://github.com/genn-team/genn/issues/226"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in genn-team/genn" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
-    </tr>
-    <tr>
-      <td nowrap><small><code>genn&#8209;team&#8288;/&#8288;ml_genn</code></small></td>
-      <td><small>Optimise memory layout of &#39;timestep&#39; ring-buffers &nbsp;<code>enhancement</code></small></td>
-      <td align="right" width="86" nowrap><a href="https://github.com/genn-team/ml_genn/issues/215"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-dark.png?v=5ff76fa3"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f"><img alt="Open issue in genn-team/ml_genn" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-issue-light.png?v=b14d217f" width="70" height="25" align="middle"></picture></a></td>
-    </tr>
-  </tbody>
-</table>
-
-<p align="center"><a href="https://open-neuromorphic.org/getting-involved/solving-neuromorphic-computings-key-challenges/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-mission-all-dark.png?v=27f3c006"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-mission-all-light.png?v=777fb6d5"><img alt="Browse all 27 curated issues on the Mission Board" src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/btn-mission-all-light.png?v=777fb6d5" width="322" height="34" align="middle"></picture></a></p>
 
 <p align="center"><a href="https://open-neuromorphic.org/getting-involved/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/footer-dark.png?v=c22b4ea4"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/footer-light.png?v=832ddd92"><img alt="Building neuromorphic hardware, software, or open science? Get Involved with Open Neuromorphic." src="https://raw.githubusercontent.com/open-neuromorphic/.github/assets/footer-light.png?v=832ddd92" width="100%" align="middle"></picture></a></p>
