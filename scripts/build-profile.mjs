@@ -8,9 +8,10 @@ import {
   renderCtaCard,
   renderFooterCard,
   renderHeroSvg,
-  renderKpiCard,
+  renderKpiCardSvg,
   renderNavPill,
   renderRepoPulseInfographic,
+  renderRepoPulseLegendSvg,
   renderSectionHeader,
   renderShortsCard,
   renderStatusChip,
@@ -302,11 +303,11 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
 
   lines.push(`<p align="center">${pictureTag({ name: 'sec-ecosystem', alt: '01 Ecosystem & Scale', width: '100%', hashes, assetsBase })}</p>`);
   lines.push(`<p align="center">${[
-    pictureTag({ name: 'kpi-community', alt: `Discord Community: ${m.discord_members || 0}+ researchers, engineers & students`, width: '50%', href: discordUrl, hashes, assetsBase }),
-    pictureTag({ name: 'kpi-ecosystem', alt: `Software Projects: ${m.software_count || 0} open frameworks & tools catalogued`, width: '50%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes, assetsBase }),
+    pictureTag({ name: 'kpi-community', ext: 'svg', alt: `Discord Community: ${m.discord_members || 0}+ researchers, engineers & students`, width: '50%', href: discordUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-ecosystem', ext: 'svg', alt: `Software Projects: ${m.software_count || 0} open frameworks & tools catalogued`, width: '50%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes, assetsBase }),
   ].join('')}<br/>${[
-    pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${cn.count || 0} partner projects & institutions`, width: '50%', href: supportersUrl, hashes, assetsBase }),
-    pictureTag({ name: 'kpi-stewardship', alt: `Active Initiatives: ${m.initiatives_active || 0} volunteer operational teams`, width: '50%', href: INITIATIVES_URL, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-collaboration', ext: 'svg', alt: `Collaboration Network: ${cn.count || 0} partner projects & institutions`, width: '50%', href: supportersUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-stewardship', ext: 'svg', alt: `Active Initiatives: ${m.initiatives_active || 0} volunteer operational teams`, width: '50%', href: INITIATIVES_URL, hashes, assetsBase }),
   ].join('')}</p>`);
 
   if (shorts.length > 0) {
@@ -316,7 +317,7 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
   lines.push('');
 
   lines.push(`<p align="center">${pictureTag({ name: 'sec-pulse', alt: '02 Repository Pulse — Website & Governance', width: '100%', hashes, assetsBase })}</p>`);
-  lines.push(`<p align="center">${pictureTag({ name: 'repo-pulse-infographic', alt: 'Open PRs and open issues for open-neuromorphic.github.io (Website) and communications (Governance)', width: '100%', hashes, assetsBase })}</p>`);
+  lines.push(`<p align="center">${pictureTag({ name: 'repo-pulse-infographic', alt: 'Open PRs and open issues for open-neuromorphic.github.io (Website) and communications (Governance)', width: '100%', hashes, assetsBase })}<br/>${pictureTag({ name: 'repo-pulse-legend', ext: 'svg', alt: 'Legend: PR Ready, PR Draft, Open Issue', width: '100%', hashes, assetsBase })}</p>`);
   lines.push(`<p align="center">`);
   lines.push(`  ${pulseItems.map((it) => pictureTag({ name: it.name, alt: `${it.label} (${it.count})`, width: String(it.width + 2), height: '32', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
@@ -415,11 +416,22 @@ async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
   await fs.mkdir(assetsDir, { recursive: true });
   const hashes = {};
 
-  for (const theme of ['dark', 'light']) {
-    const svg = renderHeroSvg(data, theme);
-    const key = `hero-${theme}`;
-    hashes[key] = sha8(Buffer.from(svg, 'utf8'));
-    await fs.writeFile(path.join(assetsDir, `${key}.svg`), svg, 'utf8');
+  const svgJobs = [
+    { name: 'hero', render: (t) => renderHeroSvg(data, t) },
+    { name: 'kpi-community', render: (t) => renderKpiCardSvg('community', data, t) },
+    { name: 'kpi-ecosystem', render: (t) => renderKpiCardSvg('ecosystem', data, t) },
+    { name: 'kpi-collaboration', render: (t) => renderKpiCardSvg('collaboration', data, t) },
+    { name: 'kpi-stewardship', render: (t) => renderKpiCardSvg('stewardship', data, t) },
+    { name: 'repo-pulse-legend', render: (t) => renderRepoPulseLegendSvg(t) },
+  ];
+
+  for (const job of svgJobs) {
+    for (const theme of ['dark', 'light']) {
+      const svg = job.render(theme);
+      const key = `${job.name}-${theme}`;
+      hashes[key] = sha8(Buffer.from(svg, 'utf8'));
+      await fs.writeFile(path.join(assetsDir, `${key}.svg`), svg, 'utf8');
+    }
   }
 
   const puppeteer = await loadPuppeteer();
@@ -450,10 +462,6 @@ async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
     { name: 'cta-discord', render: (t) => renderCtaCard('discord', data, t) },
     { name: 'cta-contribute', render: (t) => renderCtaCard('contribute', data, t) },
     { name: 'sec-ecosystem', render: (t) => renderSectionHeader({ index: '01', title: 'Ecosystem & Scale', meta: 'Live daily snapshot', accent: 'teal' }, t) },
-    { name: 'kpi-community', render: (t) => renderKpiCard('community', data, t) },
-    { name: 'kpi-ecosystem', render: (t) => renderKpiCard('ecosystem', data, t) },
-    { name: 'kpi-collaboration', render: (t) => renderKpiCard('collaboration', data, t) },
-    { name: 'kpi-stewardship', render: (t) => renderKpiCard('stewardship', data, t) },
     ...(shorts.length > 0 ? [
       { name: 'sub-shorts', render: (t) => renderSubHeader({ label: 'Latest Research & Ecosystem Shorts', meta: 'youtube.com/@openneuromorphic', accent: 'terracotta' }, t) },
       ...shorts.map((item, i) => ({ name: `short-${i + 1}`, render: (t) => renderShortsCard(item, i, t) })),

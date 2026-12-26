@@ -141,6 +141,103 @@ function spectrumHairline(a, height = 2) {
   </div>`;
 }
 
+function fmtNum(n, digits = 1) {
+  const s = Number(n).toFixed(digits);
+  return s.replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function buildHeroNetworkSvg(p, a) {
+  const cx = 56;
+  const cy = 56;
+  const steps = 48;
+  const dur = '18s';
+
+  const nodes = [
+    { color: a.terracotta, rDot: 6.4, r0: 37, ampR: 6.5, fR: 2, pR: 0.3,  kAng:  1, ang0: -2.35, ampAng: 0.18, fAng: 2, pAng: 0.5, fillOp: 0.96 },
+    { color: a.ochre,      rDot: 5.9, r0: 40, ampR: 5.5, fR: 1, pR: 1.4,  kAng: -1, ang0: -0.55, ampAng: 0.22, fAng: 2, pAng: 1.2, fillOp: 0.96 },
+    { color: a.sage,       rDot: 5.5, r0: 38, ampR: 7.0, fR: 2, pR: 2.6,  kAng:  1, ang0:  0.45, ampAng: 0.16, fAng: 1, pAng: 2.0, fillOp: 0.96 },
+    { color: a.plum,       rDot: 5.0, r0: 43, ampR: 3.5, fR: 3, pR: 0.9,  kAng: -1, ang0: -1.55, ampAng: 0.20, fAng: 2, pAng: 2.8, fillOp: 0.95 },
+    { color: a.blue,       rDot: 5.4, r0: 36, ampR: 7.5, fR: 2, pR: 4.1,  kAng:  1, ang0:  2.55, ampAng: 0.18, fAng: 2, pAng: 0.9, fillOp: 0.95 },
+    { color: a.terracotta, rDot: 4.4, r0: 42, ampR: 4.5, fR: 2, pR: 5.2,  kAng: -1, ang0:  1.60, ampAng: 0.22, fAng: 1, pAng: 3.7, fillOp: 0.86 },
+    { color: a.indigo,     rDot: 4.2, r0: 44, ampR: 3.0, fR: 1, pR: 2.1,  kAng:  2, ang0:  0.95, ampAng: 0.12, fAng: 2, pAng: 1.5, fillOp: 0.92 },
+  ];
+
+  const trajectories = nodes.map((n) => {
+    const xs = [];
+    const ys = [];
+    for (let k = 0; k <= steps; k++) {
+      const u = k === steps ? 0 : k / steps;
+      const tau = 2 * Math.PI * u;
+      const r = n.r0 + n.ampR * Math.sin(n.fR * tau + n.pR);
+      const ang = n.ang0 + n.kAng * tau + n.ampAng * Math.sin(n.fAng * tau + n.pAng);
+      xs.push(cx + r * Math.cos(ang));
+      ys.push(cy + r * Math.sin(ang));
+    }
+    return { ...n, xs, ys };
+  });
+
+  const hubLines = trajectories.map((n) => {
+    const ops = n.xs.map((x, k) => {
+      const d = Math.hypot(x - cx, n.ys[k] - cy);
+      const op = 0.08 + 0.62 * smoothstep(43.5, 29.5, d);
+      return fmtNum(op, 2);
+    });
+    return `<line x1="${cx}" y1="${cy}" x2="${fmtNum(n.xs[0])}" y2="${fmtNum(n.ys[0])}" stroke="${n.color}" stroke-width="1.2" opacity="${ops[0]}">
+          <animate attributeName="x2" values="${n.xs.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+          <animate attributeName="y2" values="${n.ys.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="${ops.join(';')}" dur="${dur}" repeatCount="indefinite" />
+        </line>`;
+  });
+
+  const outerLines = [];
+  for (let i = 0; i < trajectories.length; i++) {
+    for (let j = i + 1; j < trajectories.length; j++) {
+      const ni = trajectories[i];
+      const nj = trajectories[j];
+      const ops = [];
+      let maxOp = 0;
+      for (let k = 0; k <= steps; k++) {
+        const d = Math.hypot(ni.xs[k] - nj.xs[k], ni.ys[k] - nj.ys[k]);
+        const op = 0.85 * smoothstep(46, 17, d);
+        if (op > maxOp) maxOp = op;
+        ops.push(fmtNum(op, 2));
+      }
+      if (maxOp < 0.12) continue;
+      const strokeColor = (i + j) % 3 === 0 ? p.borderStrong : ((i + j) % 2 === 0 ? ni.color : nj.color);
+      outerLines.push(`<line x1="${fmtNum(ni.xs[0])}" y1="${fmtNum(ni.ys[0])}" x2="${fmtNum(nj.xs[0])}" y2="${fmtNum(nj.ys[0])}" stroke="${strokeColor}" stroke-width="1.35" opacity="${ops[0]}">
+          <animate attributeName="x1" values="${ni.xs.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+          <animate attributeName="y1" values="${ni.ys.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+          <animate attributeName="x2" values="${nj.xs.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+          <animate attributeName="y2" values="${nj.ys.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="${ops.join(';')}" dur="${dur}" repeatCount="indefinite" />
+        </line>`);
+    }
+  }
+
+  const nodeCircles = trajectories.map((n) => `<circle cx="${fmtNum(n.xs[0])}" cy="${fmtNum(n.ys[0])}" r="${n.rDot}" fill="${n.color}" fill-opacity="${n.fillOp}">
+        <animate attributeName="cx" values="${n.xs.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="cy" values="${n.ys.map((v) => fmtNum(v)).join(';')}" dur="${dur}" repeatCount="indefinite" />
+      </circle>`);
+
+  return `<g transform="translate(26, 35) scale(0.857)">
+      <circle cx="${cx}" cy="${cy}" r="46" stroke="${p.border}" stroke-width="1.1" stroke-dasharray="2.2 4.2" />
+      <circle cx="${cx}" cy="${cy}" r="27" stroke="${p.rule}" stroke-width="1.1" />
+      <g stroke-linecap="round">
+        ${hubLines.join('\n        ')}
+        ${outerLines.join('\n        ')}
+      </g>
+      <polygon points="56,43 67.5,49.5 67.5,62.5 56,69 44.5,62.5 44.5,49.5" fill="${a.teal}" fill-opacity="0.96">
+        <animate attributeName="fill-opacity" values="0.96;0.84;0.96" keyTimes="0;0.5;1" dur="6s" repeatCount="indefinite" />
+      </polygon>
+      ${nodeCircles.join('\n      ')}
+    </g>`;
+}
+
 export function renderHeroSvg(data, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
@@ -157,29 +254,9 @@ export function renderHeroSvg(data, theme = 'dark') {
     <rect x="0.5" y="0.5" width="699" height="165" rx="10" fill="${p.canvas}" />
     <rect x="0" y="0" width="88" height="2.5" fill="${a.teal}" />
 
-    <g transform="translate(26, 35) scale(0.857)">
-      <circle cx="56" cy="56" r="46" stroke="${p.border}" stroke-width="1.1" stroke-dasharray="2.2 4.2" />
-      <circle cx="56" cy="56" r="28" stroke="${p.rule}" stroke-width="1.1" />
-      <g stroke-width="1.4" stroke-linecap="round">
-        <line x1="56" y1="56" x2="26" y2="34" stroke="${a.teal}" opacity="0.85" />
-        <line x1="56" y1="56" x2="84" y2="30" stroke="${a.blue}" opacity="0.85" />
-        <line x1="56" y1="56" x2="90" y2="68" stroke="${a.sage}" opacity="0.85" />
-        <line x1="56" y1="56" x2="54" y2="94" stroke="${a.plum}" opacity="0.8" />
-        <line x1="56" y1="56" x2="22" y2="74" stroke="${a.ochre}" opacity="0.8" />
-        <line x1="26" y1="34" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7" />
-        <line x1="84" y1="30" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7" />
-        <line x1="22" y1="74" x2="54" y2="94" stroke="${p.borderStrong}" opacity="0.55" />
-      </g>
-      <polygon points="56,43 67.5,49.5 67.5,62.5 56,69 44.5,62.5 44.5,49.5" fill="${a.teal}" fill-opacity="0.96" />
-      <circle cx="26" cy="34" r="7.5" fill="${a.terracotta}" />
-      <circle cx="84" cy="30" r="6.5" fill="${a.ochre}" />
-      <circle cx="90" cy="68" r="6" fill="${a.sage}" />
-      <circle cx="56" cy="16" r="5" fill="${a.plum}" />
-      <circle cx="22" cy="74" r="5.5" fill="${a.blue}" />
-      <circle cx="54" cy="94" r="4.5" fill="${a.terracotta}" fill-opacity="0.85" />
-    </g>
+    ${buildHeroNetworkSvg(p, a)}
 
-    <circle cx="146" cy="41.5" r="2.6" fill="${a.teal}" />
+    <circle cx="146" cy="41.8" r="2.6" fill="${a.teal}" />
     <text x="155" y="45" fill="${p.muted}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.2">OPEN-SOURCE COMMUNITY · RESEARCH &amp; SCIENCE</text>
 
     <text x="142" y="84" fill="${p.fg}" font-family="${escapeHtml(FONT_SANS)}" font-size="32" font-weight="700" letter-spacing="-0.7">Open Neuromorphic</text>
@@ -190,15 +267,15 @@ export function renderHeroSvg(data, theme = 'dark') {
     <line x1="510" y1="36" x2="510" y2="130" stroke="${p.rule}" stroke-width="1" />
 
     <g>
-      <circle cx="611" cy="50.5" r="3" fill="${p.liveDot}" opacity="0.7">
+      <circle cx="611" cy="51.2" r="3" fill="${p.liveDot}" opacity="0.7">
         <animate attributeName="r" values="3;7.8;3" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
         <animate attributeName="opacity" values="0.68;0;0" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
       </circle>
-      <circle cx="611" cy="50.5" r="3" fill="${p.liveDot}">
+      <circle cx="611" cy="51.2" r="3" fill="${p.liveDot}">
         <animate attributeName="opacity" values="1;0.55;1" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" />
       </circle>
     </g>
-    <text x="674" y="54" text-anchor="end" fill="${p.subtle}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.3">DISCORD</text>
+    <text x="674" y="54.5" text-anchor="end" fill="${p.subtle}" font-family="${escapeHtml(FONT_MONO)}" font-size="10" font-weight="600" letter-spacing="1.3">DISCORD</text>
 
     <text x="674" y="93" text-anchor="end" fill="${p.fg}" font-family="${escapeHtml(FONT_SANS)}" font-size="29" font-weight="700" letter-spacing="-0.6">${escapeHtml(memberStr)}</text>
     <text x="674" y="117" text-anchor="end" fill="${a.teal}" font-family="${escapeHtml(FONT_MONO)}" font-size="10.8" font-weight="600">open-neuromorphic.org ↗</text>
@@ -296,94 +373,307 @@ export function renderSubHeader({ label, meta, accent = 'terracotta' }, theme = 
   return { width: 700, height: 32, html: wrapPage(700, 32, theme, html) };
 }
 
-function kpiMiniGlyph(kind, color) {
-  if (kind === 'community') {
-    const heights = [7, 12, 9, 16, 11, 19, 14, 21, 16, 24, 20, 26];
-    return `<svg width="68" height="28" viewBox="0 0 68 28" fill="none">${heights
-      .map((h, i) => `<rect x="${i * 5.6}" y="${27 - h}" width="3.2" height="${h}" rx="1" fill="${color}" opacity="${0.28 + (i / heights.length) * 0.72}"/>`)
-      .join('')}</svg>`;
-  }
-  if (kind === 'ecosystem') {
-    return `<svg width="62" height="28" viewBox="0 0 62 28" fill="none">
-      ${[0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => `<rect x="${c * 12 + 2}" y="${r * 8.5 + 2}" width="7" height="5.5" rx="1" fill="${color}" opacity="${(c + r) % 2 === 0 ? 0.92 : 0.3}"/>`).join('')).join('')}
-    </svg>`;
-  }
-  if (kind === 'collaboration') {
-    return `<svg width="66" height="28" viewBox="0 0 66 28" fill="none">
-      <line x1="8" y1="14" x2="28" y2="6" stroke="${color}" stroke-width="1.3" opacity="0.5"/>
-      <line x1="8" y1="14" x2="28" y2="22" stroke="${color}" stroke-width="1.3" opacity="0.5"/>
-      <line x1="28" y1="6" x2="49" y2="14" stroke="${color}" stroke-width="1.5" opacity="0.85"/>
-      <line x1="28" y1="22" x2="49" y2="14" stroke="${color}" stroke-width="1.3" opacity="0.5"/>
-      <line x1="49" y1="14" x2="60" y2="7" stroke="${color}" stroke-width="1.3" opacity="0.5"/>
-      <circle cx="8" cy="14" r="3.4" fill="${color}" opacity="0.65"/>
-      <circle cx="28" cy="6" r="3.4" fill="${color}"/>
-      <circle cx="28" cy="22" r="2.9" fill="${color}" opacity="0.5"/>
-      <circle cx="49" cy="14" r="4" fill="${color}"/>
-      <circle cx="60" cy="7" r="2.7" fill="${color}" opacity="0.7"/>
-    </svg>`;
-  }
-  return `<svg width="62" height="28" viewBox="0 0 62 28" fill="none">
-    <rect x="2" y="4" width="44" height="4.5" rx="2" fill="${color}" opacity="0.95"/>
-    <rect x="2" y="12" width="58" height="4.5" rx="2" fill="${color}" opacity="0.55"/>
-    <rect x="2" y="20" width="32" height="4.5" rx="2" fill="${color}" opacity="0.32"/>
-  </svg>`;
+function buildPulsingSquaresSvg(color) {
+  const steps = 16;
+  const dur = '10s';
+  // Deterministic mellow pulse schedule per cell (5 cols x 3 rows)
+  const cells = [
+    // col 0
+    { c: 0, r: 0, base: 0.28, amp: 0.64, phase: 0.05, freq: 1 },
+    { c: 0, r: 1, base: 0.24, amp: 0.22, phase: 0.62, freq: 1 },
+    { c: 0, r: 2, base: 0.30, amp: 0.60, phase: 0.42, freq: 1 },
+    // col 1
+    { c: 1, r: 0, base: 0.24, amp: 0.56, phase: 0.78, freq: 1 },
+    { c: 1, r: 1, base: 0.32, amp: 0.62, phase: 0.22, freq: 2 },
+    { c: 1, r: 2, base: 0.22, amp: 0.16, phase: 0.50, freq: 1 },
+    // col 2
+    { c: 2, r: 0, base: 0.30, amp: 0.62, phase: 0.54, freq: 1 },
+    { c: 2, r: 1, base: 0.26, amp: 0.58, phase: 0.90, freq: 1 },
+    { c: 2, r: 2, base: 0.28, amp: 0.64, phase: 0.14, freq: 1 },
+    // col 3
+    { c: 3, r: 0, base: 0.22, amp: 0.20, phase: 0.35, freq: 1 },
+    { c: 3, r: 1, base: 0.30, amp: 0.64, phase: 0.68, freq: 2 },
+    { c: 3, r: 2, base: 0.25, amp: 0.54, phase: 0.85, freq: 1 },
+    // col 4
+    { c: 4, r: 0, base: 0.30, amp: 0.62, phase: 0.30, freq: 1 },
+    { c: 4, r: 1, base: 0.24, amp: 0.58, phase: 0.48, freq: 1 },
+    { c: 4, r: 2, base: 0.28, amp: 0.60, phase: 0.74, freq: 1 },
+  ];
+
+  const rects = cells.map(({ c, r, base, amp, phase, freq }) => {
+    const vals = [];
+    for (let k = 0; k <= steps; k++) {
+      const u = k === steps ? 0 : k / steps;
+      // Smooth raised-cosine swell for calm, mellow dwells
+      const wave = 0.5 * (1 + Math.cos(2 * Math.PI * (freq * u - phase)));
+      const op = base + amp * Math.pow(wave, 1.35);
+      vals.push(fmtNum(op, 2));
+    }
+    const x = fmtNum(c * 12.2 + 1.5, 1);
+    const y = fmtNum(r * 9 + 1.5, 1);
+    return `<rect x="${x}" y="${y}" width="7.4" height="5.8" rx="1.2" fill="${color}" opacity="${vals[0]}">
+        <animate attributeName="opacity" values="${vals.join(';')}" dur="${dur}" repeatCount="indefinite" />
+      </rect>`;
+  });
+
+  return `<g transform="translate(260, 49)">${rects.join('')}</g>`;
 }
 
-export function renderKpiCard(kind, data, theme = 'dark') {
+function buildCollaborationNetworkSvg(color) {
+  const nodes = [
+    { x: 7,  y: 19, r: 2.3, op: 0.72 }, // 0 left outer
+    { x: 20, y: 7,  r: 2.6, op: 0.85 }, // 1 upper-left
+    { x: 22, y: 29, r: 2.4, op: 0.68 }, // 2 lower-left
+    { x: 35, y: 17, r: 3.6, op: 0.98, hub: true }, // 3 left hub
+    { x: 48, y: 6,  r: 2.3, op: 0.78 }, // 4 top center
+    { x: 49, y: 30, r: 2.5, op: 0.75 }, // 5 bottom center
+    { x: 61, y: 18, r: 3.4, op: 0.96, hub: true }, // 6 right hub
+    { x: 76, y: 9,  r: 2.5, op: 0.84 }, // 7 upper-right
+    { x: 75, y: 28, r: 2.2, op: 0.68 }, // 8 lower-right
+  ];
+
+  const edges = [
+    [0, 1, 0.36],
+    [0, 2, 0.30],
+    [0, 3, 0.42],
+    [1, 3, 0.48],
+    [2, 3, 0.40],
+    [1, 4, 0.30],
+    [3, 4, 0.42],
+    [3, 5, 0.38],
+    [3, 6, 0.56, true], // main bridge
+    [4, 6, 0.40],
+    [5, 6, 0.44],
+    [6, 7, 0.48],
+    [6, 8, 0.40],
+    [7, 8, 0.28],
+  ];
+
+  const dur = '8s';
+
+  const edgeMarkup = edges.map(([aIdx, bIdx, op, isBridge]) => {
+    const na = nodes[aIdx];
+    const nb = nodes[bIdx];
+    if (isBridge) {
+      return `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${color}" stroke-width="1.35" opacity="${op}">
+          <animate attributeName="opacity" values="0.45;0.92;0.45;0.92;0.45" keyTimes="0;0.28;0.52;0.78;1" dur="${dur}" repeatCount="indefinite" />
+        </line>`;
+    }
+    return `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${color}" stroke-width="1.05" opacity="${op}" />`;
+  });
+
+  // Two calm signal pulses gliding across staggered multi-hop partner routes
+  function buildSignalPulse(pathIndices, keyTimes, opVals) {
+    const xs = pathIndices.map((i) => nodes[i].x).join(';');
+    const ys = pathIndices.map((i) => nodes[i].y).join(';');
+    const kt = keyTimes.join(';');
+    const ops = opVals.join(';');
+    return `<circle cx="${nodes[pathIndices[0]].x}" cy="${nodes[pathIndices[0]].y}" r="1.9" fill="${color}" opacity="0">
+        <animate attributeName="cx" values="${xs}" keyTimes="${kt}" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="cy" values="${ys}" keyTimes="${kt}" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="${ops}" keyTimes="${kt}" dur="${dur}" repeatCount="indefinite" />
+      </circle>`;
+  }
+
+  const pulseA = buildSignalPulse(
+    [0, 0, 1, 3, 6, 7, 7],
+    [0, 0.04, 0.16, 0.28, 0.42, 0.56, 1],
+    [0, 0.95, 0.95, 1, 0.95, 0, 0]
+  );
+  const pulseB = buildSignalPulse(
+    [8, 8, 6, 5, 3, 2, 2],
+    [0, 0.44, 0.56, 0.70, 0.82, 0.95, 1],
+    [0, 0.92, 0.95, 0.95, 0.95, 0, 0]
+  );
+
+  // Subtle breathing halos on the two main hubs synced to signal arrivals
+  const hubHalos = `
+      <circle cx="${nodes[3].x}" cy="${nodes[3].y}" r="3.6" stroke="${color}" stroke-width="1" fill="none" opacity="0">
+        <animate attributeName="r" values="3.6;3.6;8.2;3.6" keyTimes="0;0.24;0.48;1" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;0.55;0;0" keyTimes="0;0.26;0.48;1" dur="${dur}" repeatCount="indefinite" />
+      </circle>
+      <circle cx="${nodes[6].x}" cy="${nodes[6].y}" r="3.4" stroke="${color}" stroke-width="1" fill="none" opacity="0">
+        <animate attributeName="r" values="3.4;3.4;7.8;3.4" keyTimes="0;0.54;0.78;1" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;0.52;0;0" keyTimes="0;0.56;0.78;1" dur="${dur}" repeatCount="indefinite" />
+      </circle>`;
+
+  const nodeMarkup = nodes.map((n) => {
+    if (n.hub) {
+      return `<circle cx="${n.x}" cy="${n.y}" r="${fmtNum(n.r + 1.8, 1)}" stroke="${color}" stroke-width="0.85" stroke-opacity="0.32" fill="none" /><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${color}" opacity="${n.op}" />`;
+    }
+    return `<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${color}" opacity="${n.op}" />`;
+  });
+
+  return `<g transform="translate(242, 43)" stroke-linecap="round">
+      ${edgeMarkup.join('')}
+      ${hubHalos}
+      ${pulseA}
+      ${pulseB}
+      ${nodeMarkup.join('')}
+    </g>`;
+}
+
+function buildScrollingBarsSvg(color) {
+  // 4 distinct initiative bars cycling upward through 3 visible slots
+  // Slots: top y=3.5 (op 0.95), mid y=11.75 (op 0.58), bot y=20.0 (op 0.32), below y=28.25 (op 0), above y=-4.75 (op 0)
+  const widths = [44, 58, 34, 50];
+  const dur = '9.6s';
+  // 4 equal steps of 0.25 each: hold 0..0.165, ease-scroll 0.165..0.244, wrap if exited at 0.244->0.247
+  const slotPos = [
+    { y: 3.5,   op: 0.95 }, // 0: top
+    { y: 11.75, op: 0.58 }, // 1: mid
+    { y: 20.0,  op: 0.32 }, // 2: bot
+    { y: 28.25, op: 0.00 }, // 3: hidden below
+  ];
+  const exitPos = { y: -4.75, op: 0.00 };
+
+  const bars = widths.map((w, idx) => {
+    const ys = [];
+    const ops = [];
+    const kts = [];
+    const splines = [];
+
+    const pushPt = (t, y, op, splineFromPrev) => {
+      if (kts.length > 0) splines.push(splineFromPrev);
+      kts.push(fmtNum(t, 4));
+      ys.push(fmtNum(y, 2));
+      ops.push(fmtNum(op, 2));
+    };
+
+    const startSlot = idx;
+    pushPt(0, slotPos[startSlot].y, slotPos[startSlot].op, '0 0 1 1');
+
+    for (let s = 0; s < 4; s++) {
+      const cur = (idx - s + 4) % 4;
+      const tBase = s * 0.25;
+      const tHold = tBase + 0.165;
+      const tMove = tBase + 0.244;
+      const tEnd = (s + 1) * 0.25;
+
+      pushPt(tHold, slotPos[cur].y, slotPos[cur].op, '0 0 1 1');
+
+      if (cur === 0) {
+        pushPt(tMove, exitPos.y, exitPos.op, '0.4 0 0.2 1');
+        pushPt(tBase + 0.247, slotPos[3].y, slotPos[3].op, '0 0 1 1');
+        pushPt(tEnd, slotPos[3].y, slotPos[3].op, '0 0 1 1');
+      } else {
+        const next = cur - 1;
+        pushPt(tMove, slotPos[next].y, slotPos[next].op, '0.4 0 0.2 1');
+        pushPt(tEnd, slotPos[next].y, slotPos[next].op, '0 0 1 1');
+      }
+    }
+
+    const ktStr = kts.join(';');
+    const spStr = splines.join(';');
+    return `<rect x="2" y="${ys[0]}" width="${w}" height="4.5" rx="2.25" fill="${color}" opacity="${ops[0]}">
+        <animate attributeName="y" values="${ys.join(';')}" keyTimes="${ktStr}" calcMode="spline" keySplines="${spStr}" dur="${dur}" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="${ops.join(';')}" keyTimes="${ktStr}" calcMode="spline" keySplines="${spStr}" dur="${dur}" repeatCount="indefinite" />
+      </rect>`;
+  });
+
+  return `<g transform="translate(260, 49)" clip-path="url(#kpi-init-clip)">
+      ${bars.join('')}
+    </g>`;
+}
+
+function buildCommunityBarsSvg(color) {
+  const heights = [7, 12, 9, 16, 11, 19, 14, 21, 16, 24, 20, 26];
+  const rects = heights.map((h, i) => `<rect x="${fmtNum(i * 5.6, 1)}" y="${27 - h}" width="3.2" height="${h}" rx="1" fill="${color}" opacity="${fmtNum(0.28 + (i / heights.length) * 0.72, 2)}" />`);
+  return `<g transform="translate(256, 49)">${rects.join('')}</g>`;
+}
+
+export function renderKpiCardSvg(kind, data, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   const m = data.metrics || {};
   const cn = data.collaboration_network || {};
   const collabCount = Number(cn.count || m.collaborators_count || 0);
+  const hwCount = Number(m.hardware_count || 0);
 
   const specs = {
     community: {
       accent: a.teal,
-      label: 'Discord Community',
+      label: 'DISCORD COMMUNITY',
       value: `${Number(m.discord_members || 0).toLocaleString('en-US')}+`,
-      desc: 'Researchers, engineers & students connecting daily in open channels.',
-      pad: '0 6px 6px 0',
+      descLines: [
+        'Researchers, engineers & students',
+        'connecting daily in open channels.',
+      ],
+      ox: 0,
+      oy: 0,
+      glyph: buildCommunityBarsSvg(a.teal),
+      extraDefs: '',
     },
     ecosystem: {
       accent: a.blue,
-      label: 'Software Projects',
+      label: 'SOFTWARE PROJECTS',
       value: `${Number(m.software_count || 0)}`,
-      desc: `Open-source frameworks & tools catalogued (+ ${Number(m.hardware_count || 0)} hardware platforms).`,
-      pad: '0 0 6px 6px',
+      descLines: [
+        'Open-source frameworks & tools catalogued',
+        `(+ ${hwCount} hardware platforms).`,
+      ],
+      ox: 6,
+      oy: 0,
+      glyph: buildPulsingSquaresSvg(a.blue),
+      extraDefs: '',
     },
     collaboration: {
       accent: a.ochre,
-      label: 'Collaboration Network',
+      label: 'COLLABORATION NETWORK',
       value: `${collabCount}`,
-      desc: 'Partner projects & institutions actively collaborating with ONM.',
-      pad: '6px 6px 0 0',
+      descLines: [
+        'Partner projects & institutions actively',
+        'collaborating with ONM.',
+      ],
+      ox: 0,
+      oy: 6,
+      glyph: buildCollaborationNetworkSvg(a.ochre),
+      extraDefs: '',
     },
     stewardship: {
       accent: a.plum,
-      label: 'Active Initiatives',
+      label: 'ACTIVE INITIATIVES',
       value: `${Number(m.initiatives_active || 0)}`,
-      desc: 'Volunteer teams running our directories, workshops, website & operations.',
-      pad: '6px 0 0 6px',
+      descLines: [
+        'Volunteer teams running our directories,',
+        'workshops, website & operations.',
+      ],
+      ox: 6,
+      oy: 6,
+      glyph: buildScrollingBarsSvg(a.plum),
+      extraDefs: '<clipPath id="kpi-init-clip"><rect x="0" y="0" width="64" height="28" /></clipPath>',
     },
   };
 
   const s = specs[kind];
-  const html = `
-  <div style="width:344px;height:132px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};padding:16px 20px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
-    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${s.accent};opacity:0.9;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${p.muted};">${s.label}</span>
-      <span style="width:7px;height:7px;border-radius:50%;background:${s.accent};flex-shrink:0;"></span>
-    </div>
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
-      <div style="font-size:38px;font-weight:700;line-height:0.95;letter-spacing:-0.03em;color:${s.accent};">${escapeHtml(s.value)}</div>
-      ${kpiMiniGlyph(kind, s.accent)}
-    </div>
-    <div style="border-top:1px solid ${p.rule};padding-top:9px;font-size:12.5px;line-height:1.35;color:${p.label};">
-      ${escapeHtml(s.desc)}
-    </div>
-  </div>`;
-  return { width: 350, height: 138, html: wrapPage(350, 138, theme, html, s.pad) };
+  const clipId = `kpi-card-clip-${kind}`;
+  const aria = `${s.label}: ${s.value} — ${s.descLines.join(' ')}`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="350" height="138" viewBox="0 0 350 138" fill="none" role="img" aria-label="${escapeHtml(aria)}">
+  <defs>
+    <clipPath id="${clipId}">
+      <rect x="0.5" y="0.5" width="343" height="131" rx="8" />
+    </clipPath>
+    ${s.extraDefs}
+  </defs>
+  <g transform="translate(${s.ox}, ${s.oy})">
+    <g clip-path="url(#${clipId})">
+      <rect x="0.5" y="0.5" width="343" height="131" rx="8" fill="${p.surface}" />
+      <rect x="0" y="0" width="344" height="2" fill="${s.accent}" fill-opacity="0.9" />
+
+      <text x="20" y="26.5" fill="${p.muted}" font-family="${escapeHtml(FONT_MONO)}" font-size="11" font-weight="700" letter-spacing="1.1">${escapeHtml(s.label)}</text>
+      <circle cx="320.5" cy="22.8" r="3.5" fill="${s.accent}" />
+
+      <text x="20" y="76" fill="${s.accent}" font-family="${escapeHtml(FONT_SANS)}" font-size="38" font-weight="700" letter-spacing="-1.1">${escapeHtml(s.value)}</text>
+      ${s.glyph}
+
+      <line x1="20" y1="88.5" x2="324" y2="88.5" stroke="${p.rule}" stroke-width="1" />
+      <text x="20" y="105.5" fill="${p.label}" font-family="${escapeHtml(FONT_SANS)}" font-size="12.2" font-weight="400">${escapeHtml(s.descLines[0])}</text>
+      <text x="20" y="121.5" fill="${p.label}" font-family="${escapeHtml(FONT_SANS)}" font-size="12.2" font-weight="400">${escapeHtml(s.descLines[1])}</text>
+    </g>
+    <rect x="0.5" y="0.5" width="343" height="131" rx="8" stroke="${p.border}" stroke-width="1" fill="none" />
+  </g>
+</svg>`;
 }
 
 export function renderShortsCard(item, index = 0, theme = 'dark') {
@@ -492,17 +782,36 @@ export function renderRepoPulseInfographic(repoPulse, theme = 'dark') {
   }).join('');
 
   const html = `
-  <div style="width:700px;height:224px;display:flex;flex-direction:column;justify-content:space-between;">
-    <div style="display:flex;gap:12px;height:190px;">
-      ${cardsHtml}
-    </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:22px;height:24px;padding-top:4px;">
-      <span class="mono" style="font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${p.muted};display:inline-flex;align-items:center;gap:6px;"><span style="width:7.5px;height:7.5px;border-radius:50%;background:${a.sage};"></span>PR Ready</span>
-      <span class="mono" style="font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${p.muted};display:inline-flex;align-items:center;gap:6px;"><span style="width:7.5px;height:7.5px;border-radius:50%;background:${a.ochre};"></span>PR Draft</span>
-      <span class="mono" style="font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${p.muted};display:inline-flex;align-items:center;gap:6px;"><span style="width:7.5px;height:7.5px;border-radius:50%;background:${a.blue};"></span>Open Issue</span>
-    </div>
+  <div style="width:700px;height:190px;display:flex;gap:12px;">
+    ${cardsHtml}
   </div>`;
-  return { width: 700, height: 224, html: wrapPage(700, 224, theme, html) };
+  return { width: 700, height: 190, html: wrapPage(700, 190, theme, html) };
+}
+
+export function renderRepoPulseLegendSvg(theme = 'dark') {
+  const p = PALETTES[theme];
+  const a = p.accent;
+  const textY = 17.5;
+  const dotY = 14;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="28" viewBox="0 0 700 28" fill="none" role="img" aria-label="Legend: PR Ready, PR Draft, Open Issue">
+  <g>
+    <circle cx="208" cy="${dotY}" r="3.6" fill="${a.sage}" opacity="0.7">
+      <animate attributeName="r" values="3.6;8.4;3.6" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.65;0;0" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="208" cy="${dotY}" r="3.6" fill="${a.sage}">
+      <animate attributeName="opacity" values="1;0.58;1" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" />
+    </circle>
+    <text x="219" y="${textY}" fill="${p.muted}" font-family="${escapeHtml(FONT_MONO)}" font-size="10.5" font-weight="600" letter-spacing="0.85">PR READY</text>
+
+    <circle cx="312" cy="${dotY}" r="3.6" fill="${a.ochre}" />
+    <text x="323" y="${textY}" fill="${p.muted}" font-family="${escapeHtml(FONT_MONO)}" font-size="10.5" font-weight="600" letter-spacing="0.85">PR DRAFT</text>
+
+    <circle cx="416" cy="${dotY}" r="3.6" fill="${a.blue}" />
+    <text x="427" y="${textY}" fill="${p.muted}" font-family="${escapeHtml(FONT_MONO)}" font-size="10.5" font-weight="600" letter-spacing="0.85">OPEN ISSUE</text>
+  </g>
+</svg>`;
 }
 
 export function renderActionButton({ label, width, height = 25, variant = 'default' }, theme = 'dark') {
@@ -524,9 +833,10 @@ export function renderActionButton({ label, width, height = 25, variant = 'defau
   }
 
   const fontSize = height >= 32 ? '11.5' : '10.5';
+  const yNudge = height >= 32 ? '2.25px' : '2px';
   const html = `
   <div style="width:${width}px;height:${height}px;border:1px solid ${border};border-radius:999px;background:${bg};display:inline-flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;">
-    <span class="mono" style="font-size:${fontSize}px;font-weight:600;letter-spacing:0.02em;color:${text};">${escapeHtml(label)}</span>
+    <span class="mono" style="font-size:${fontSize}px;font-weight:600;line-height:1;letter-spacing:0.02em;color:${text};transform:translateY(${yNudge});">${escapeHtml(label)}</span>
   </div>`;
   return { width, height, html: wrapPage(width, height, theme, html) };
 }
@@ -548,7 +858,7 @@ export function renderStatusChip(kind, theme = 'dark') {
   const s = specs[kind] || specs.closed;
   const html = `
   <div style="width:${s.width}px;height:21px;border:1px solid ${s.border};border-radius:4px;background:${s.bg};display:inline-flex;align-items:center;justify-content:center;">
-    <span class="mono" style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:${s.fg};">${s.label}</span>
+    <span class="mono" style="font-size:9px;font-weight:700;line-height:1;letter-spacing:0.08em;color:${s.fg};transform:translateY(0.5px);">${s.label}</span>
   </div>`;
   return { width: s.width, height: 21, html: wrapPage(s.width, 21, theme, html) };
 }
@@ -569,7 +879,7 @@ export function renderFooterCard(data, theme = 'dark') {
         </div>
       </div>
       <div style="height:36px;border:1px solid ${a.teal};border-radius:999px;background:${p.surface};padding:0 16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <span class="mono" style="font-size:11.5px;font-weight:700;letter-spacing:0.04em;color:${a.teal};white-space:nowrap;">Get Involved ↗</span>
+        <span class="mono" style="font-size:11.5px;font-weight:700;line-height:1;letter-spacing:0.04em;color:${a.teal};white-space:nowrap;transform:translateY(2.25px);">Get Involved ↗</span>
       </div>
     </div>
     <div style="border-top:1px solid ${p.rule};padding-top:10px;display:flex;align-items:center;justify-content:space-between;">
