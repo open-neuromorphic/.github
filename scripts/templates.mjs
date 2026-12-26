@@ -717,8 +717,11 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
     .trim();
 
   const imgSrc = item.thumbnail_data_url || item.thumbnail_url || '';
+  const sourceThumbH = 396;
+  const thumbH = 352;
+  const cardH = thumbH + 86;
   const thumbHtml = imgSrc
-    ? `<img src="${escapeHtml(imgSrc)}" alt="" style="position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%) scale(1.015);display:block;" />`
+    ? `<img src="${escapeHtml(imgSrc)}" alt="" style="position:absolute;top:0;left:50%;height:${sourceThumbH}px;width:auto;max-width:none;transform:translateX(-50%) scale(1.015);display:block;" />`
     : `<div style="width:100%;height:100%;background:radial-gradient(circle at 50% 35%, ${accentColor}26, ${p.canvas} 72%);"></div>`;
 
   const cardW = 225;
@@ -726,8 +729,8 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
   const frameW = cardW + 8;
 
   const html = `
-  <div style="width:${cardW}px;height:482px;border:1px solid ${p.border};border-radius:10px;background:${p.surface};overflow:hidden;display:flex;flex-direction:column;">
-    <div style="width:100%;height:396px;position:relative;overflow:hidden;background:${p.canvasDeep};flex-shrink:0;">
+  <div style="width:${cardW}px;height:${cardH}px;border:1px solid ${p.border};border-radius:10px;background:${p.surface};overflow:hidden;display:flex;flex-direction:column;">
+    <div style="width:100%;height:${thumbH}px;position:relative;overflow:hidden;background:${p.canvasDeep};flex-shrink:0;">
       ${thumbHtml}
       <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${accentColor};z-index:3;"></div>
       <div style="position:absolute;top:10px;right:10px;z-index:3;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px 0 10px;border-radius:999px;background:rgba(15,22,29,0.88);border:1px solid rgba(242,239,232,0.32);">
@@ -745,7 +748,7 @@ export function renderShortsCard(item, index = 0, theme = 'dark') {
       </div>
     </div>
   </div>`;
-  return { width: frameW, height: 482, html: wrapPage(frameW, 482, theme, html, pad) };
+  return { width: frameW, height: cardH, html: wrapPage(frameW, cardH, theme, html, pad) };
 }
 
 export function renderRepoPulseInfographic(repoPulse, theme = 'dark') {
