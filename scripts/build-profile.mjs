@@ -342,9 +342,29 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
     lines.push('');
   }
 
-  lines.push(`<p align="center">${pictureTag({ name: 'sec-governance', alt: '04 Open Governance', width: '100%', hashes, assetsBase })}</p>`);
+  if (issues.length > 0) {
+    lines.push(`<p align="center">${pictureTag({ name: 'sec-mission', alt: '04 Mission Board — Good First & Help Wanted Issues', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push(`<p align="center">${pictureTag({ name: 'sub-mission', alt: 'Featured Good First & Help Wanted Issues — Signal-boosting Collaboration Network partners', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push(`<table>`);
+    lines.push(`  <tbody>`);
+    for (const iss of issues) {
+      const tagText = iss.tags && iss.tags.length > 0 ? ` &nbsp;<code>${escapeHtml(iss.tags[0])}</code>` : '';
+      lines.push(`    <tr>`);
+      lines.push(`      <td nowrap><small><code>${nonBreakingSlug(iss.repo)}</code></small></td>`);
+      lines.push(`      <td><small>${escapeHtml(iss.title)}${tagText}</small></td>`);
+      lines.push(`      <td align="right" width="86" nowrap>${pictureTag({ name: 'btn-issue', alt: `Open issue in ${iss.repo}`, width: '70', height: '25', href: iss.url, hashes, assetsBase })}</td>`);
+      lines.push(`    </tr>`);
+    }
+    lines.push(`  </tbody>`);
+    lines.push(`</table>`);
+    lines.push('');
+    lines.push(`<p align="center">${pictureTag({ name: 'btn-mission-all', alt: `Browse all ${m.mission_board_issues_count || issues.length} curated issues on the Mission Board`, width: '322', height: '34', href: missionBoardUrl, hashes, assetsBase })}</p>`);
+    lines.push('');
+  }
+
+  lines.push(`<p align="center">${pictureTag({ name: 'sec-governance', alt: '05 Open Governance', width: '100%', hashes, assetsBase })}</p>`);
   if (govPrs.length > 0) {
-    lines.push(`<p align="center">${pictureTag({ name: 'sub-gov-prs', alt: 'Recent Pull Requests — Policy ratification & formal decisions', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push(`<p align="center">${pictureTag({ name: 'sub-gov-prs', alt: 'Recent Pull Requests — Where policies are set & action is taken', width: '100%', hashes, assetsBase })}</p>`);
     lines.push(`<table>`);
     lines.push(`  <tbody>`);
     for (const pr of govPrs) {
@@ -377,26 +397,6 @@ function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, asse
   lines.push(`  ${govDocs.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 2), height: '32', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
   lines.push('');
-
-  if (issues.length > 0) {
-    lines.push(`<p align="center">${pictureTag({ name: 'sec-mission', alt: '05 Mission Board — Good First & Help Wanted Issues', width: '100%', hashes, assetsBase })}</p>`);
-    lines.push('');
-    lines.push(`<table>`);
-    lines.push(`  <tbody>`);
-    for (const iss of issues) {
-      const tagText = iss.tags && iss.tags.length > 0 ? ` &nbsp;<code>${escapeHtml(iss.tags[0])}</code>` : '';
-      lines.push(`    <tr>`);
-      lines.push(`      <td nowrap><small><code>${nonBreakingSlug(iss.repo)}</code></small></td>`);
-      lines.push(`      <td><small>${escapeHtml(iss.title)}${tagText}</small></td>`);
-      lines.push(`      <td align="right" width="86" nowrap>${pictureTag({ name: 'btn-issue', alt: `Open issue in ${iss.repo}`, width: '70', height: '25', href: iss.url, hashes, assetsBase })}</td>`);
-      lines.push(`    </tr>`);
-    }
-    lines.push(`  </tbody>`);
-    lines.push(`</table>`);
-    lines.push('');
-    lines.push(`<p align="center">${pictureTag({ name: 'btn-mission-all', alt: `Browse all ${m.mission_board_issues_count || issues.length} curated issues on the Mission Board`, width: '322', height: '34', href: missionBoardUrl, hashes, assetsBase })}</p>`);
-    lines.push('');
-  }
 
   lines.push(`<p align="center">${pictureTag({ name: 'footer', alt: 'Building neuromorphic hardware, software, or open science? Get Involved with Open Neuromorphic.', width: '100%', href: links.getting_involved || 'https://open-neuromorphic.org/getting-involved/', hashes, assetsBase })}</p>`);
   lines.push('');
@@ -468,14 +468,15 @@ async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
       },
     })),
     { name: 'sec-latest', render: (t) => renderSectionHeader({ index: '03', title: 'Latest Dispatches', meta: 'Chronological · Blog & Talks', accent: 'blue' }, t) },
-    { name: 'sec-governance', render: (t) => renderSectionHeader({ index: '04', title: 'Open Governance', meta: 'open-neuromorphic/communications', accent: 'plum' }, t) },
+    { name: 'sec-mission', render: (t) => renderSectionHeader({ index: '04', title: 'Mission Board', meta: `${m.mission_board_issues_count || 0} open · ${m.mission_board_projects_count || 0} repos`, accent: 'ochre' }, t) },
+    { name: 'sub-mission', render: (t) => renderSubHeader({ label: 'Featured Good First Issues', meta: 'Signal-boosting Collaboration Network partners', accent: 'ochre' }, t) },
+    { name: 'sec-governance', render: (t) => renderSectionHeader({ index: '05', title: 'Open Governance', meta: 'open-neuromorphic/communications', accent: 'plum' }, t) },
     { name: 'sub-gov-prs', render: (t) => renderSubHeader({ label: 'Recent Pull Requests', meta: 'Where policies are set & action is taken', accent: 'plum' }, t) },
     { name: 'sub-gov-issues', render: (t) => renderSubHeader({ label: 'Recent Issue Queue', meta: 'Where we discuss & set direction', accent: 'blue' }, t) },
     ...govDocs.map((it) => ({
       name: it.name,
       render: (t) => renderNavPill({ label: it.label, count: it.count, width: it.width }, t),
     })),
-    { name: 'sec-mission', render: (t) => renderSectionHeader({ index: '05', title: 'Mission Board', meta: `${m.mission_board_issues_count || 0} open · ${m.mission_board_projects_count || 0} repos`, accent: 'ochre' }, t) },
     { name: 'btn-read', render: (t) => renderActionButton({ label: 'Read ↗', width: 68, height: 25 }, t) },
     { name: 'btn-watch', render: (t) => renderActionButton({ label: 'Watch ↗', width: 74, height: 25 }, t) },
     { name: 'btn-view', render: (t) => renderActionButton({ label: 'View ↗', width: 68, height: 25 }, t) },
