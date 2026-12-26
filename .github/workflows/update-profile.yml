@@ -33,6 +33,9 @@ jobs:
           node-version: "24"
           cache: "npm"
 
+      - name: Install Lato font for consistent rendering
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-lato
+
       - name: Install dependencies
         run: npm ci
 

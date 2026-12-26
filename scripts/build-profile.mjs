@@ -2,21 +2,56 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { renderHeroCard, renderCtaCard, renderKpiCard, renderShortsCard } from './templates.mjs';
+import {
+  PALETTES,
+  renderActionButton,
+  renderCtaCard,
+  renderFooterCard,
+  renderHeroCard,
+  renderKpiCard,
+  renderNavPill,
+  renderRepoPulseInfographic,
+  renderSectionHeader,
+  renderShortsCard,
+  renderStatusChip,
+  renderSubHeader,
+} from './templates.mjs';
 
 const SITE_DATA_URL = process.env.SITE_DATA_URL || 'https://open-neuromorphic.org/github-profile.json';
 const DISCORD_INVITE_CODE = 'C9bzWgNmqk';
 const DISCORD_API_URL = `https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`;
+const YOUTUBE_CHANNEL_ID = 'UCMngddCerS2ZOGO5pmaaIUA';
+const YOUTUBE_SHORTS_RSS = `https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH${YOUTUBE_CHANNEL_ID.slice(2)}`;
+const WEBSITE_OPEN_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/open-neuromorphic.github.io/pulls?state=open&per_page=100';
+const WEBSITE_OPEN_ISSUES_URL = 'https://api.github.com/search/issues?q=repo:open-neuromorphic/open-neuromorphic.github.io+is:issue+is:open&per_page=1';
 const COMMS_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/communications/pulls?state=all&per_page=15';
-const RAW_ASSETS_BASE = 'https://raw.githubusercontent.com/open-neuromorphic/.github/assets';
+const COMMS_OPEN_PRS_URL = 'https://api.github.com/repos/open-neuromorphic/communications/pulls?state=open&per_page=100';
+const COMMS_OPEN_ISSUES_URL = 'https://api.github.com/search/issues?q=repo:open-neuromorphic/communications+is:issue+is:open&sort=updated&order=desc&per_page=10';
+const RAW_ASSETS_BASE = process.env.ASSETS_BASE_URL || 'https://raw.githubusercontent.com/open-neuromorphic/.github/assets';
 
 function parseArgs(argv) {
-  const opts = { localData: null, skipImages: false, outDir: process.cwd() };
+  const opts = {
+    localData: null,
+    localCommsPrs: null,
+    localCommsIssues: null,
+    localWebsitePrs: null,
+    localWebsiteIssues: null,
+    localShortsXml: null,
+    skipImages: false,
+    outDir: process.cwd(),
+    assetsBase: RAW_ASSETS_BASE,
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--skip-images') opts.skipImages = true;
     else if (a === '--local-data' && argv[i + 1]) opts.localData = argv[++i];
+    else if (a === '--local-comms-prs' && argv[i + 1]) opts.localCommsPrs = argv[++i];
+    else if (a === '--local-comms-issues' && argv[i + 1]) opts.localCommsIssues = argv[++i];
+    else if (a === '--local-website-prs' && argv[i + 1]) opts.localWebsitePrs = argv[++i];
+    else if (a === '--local-website-issues' && argv[i + 1]) opts.localWebsiteIssues = argv[++i];
+    else if (a === '--local-shorts-xml' && argv[i + 1]) opts.localShortsXml = argv[++i];
     else if (a === '--out-dir' && argv[i + 1]) opts.outDir = argv[++i];
+    else if (a === '--assets-base' && argv[i + 1]) opts.assetsBase = argv[++i];
   }
   return opts;
 }
@@ -27,21 +62,90 @@ async function fetchJson(url, headers = {}) {
   return res.json();
 }
 
+async function fetchText(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'onm-org-profile-bot' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  return res.text();
+}
+
 function sha8(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
 }
 
-function pictureTag({ name, alt, width, href, hashes }) {
-  const darkUrl = `${RAW_ASSETS_BASE}/${name}-dark.png${hashes[`${name}-dark`] ? `?v=${hashes[`${name}-dark`]}` : ''}`;
-  const lightUrl = `${RAW_ASSETS_BASE}/${name}-light.png${hashes[`${name}-light`] ? `?v=${hashes[`${name}-light`]}` : ''}`;
+function decodeXmlEntities(str) {
+  return String(str || '')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'");
+}
+
+function parseShortsFromRss(xml, limit = 3) {
+  const entries = [];
+  const entryRe = /<entry>([\s\S]*?)<\/entry>/g;
+  let match;
+  while ((match = entryRe.exec(xml)) !== null && entries.length < limit) {
+    const block = match[1];
+    const videoId = (block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1] || '';
+    const title = decodeXmlEntities((block.match(/<title>([^<]+)<\/title>/) || [])[1] || '');
+    const published = ((block.match(/<published>([^<]+)<\/published>/) || [])[1] || '').slice(0, 10);
+    if (!videoId || !title) continue;
+    entries.push({
+      video_id: videoId,
+      title,
+      date: published,
+      youtube_url: `https://www.youtube.com/shorts/${videoId}`,
+      thumbnail_url: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+      tag: /issue/i.test(title) ? 'Ecosystem Pulse' : 'Weekly Papers',
+    });
+  }
+  return entries;
+}
+
+async function inlineThumbnailDataUrl(url, fallbackId) {
+  const candidates = [url, `https://i.ytimg.com/vi/${fallbackId}/hqdefault.jpg`].filter(Boolean);
+  for (const cand of candidates) {
+    try {
+      const res = await fetch(cand, { headers: { 'User-Agent': 'onm-org-profile-bot' } });
+      if (!res.ok) continue;
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > 1000) {
+        return `data:image/jpeg;base64,${buf.toString('base64')}`;
+      }
+    } catch {
+    }
+  }
+  return '';
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function pictureTag({ name, alt, width, height, href, hashes, assetsBase, align = 'middle' }) {
+  const verDark = hashes[`${name}-dark`] ? `?v=${hashes[`${name}-dark`]}` : '';
+  const verLight = hashes[`${name}-light`] ? `?v=${hashes[`${name}-light`]}` : '';
+  const darkUrl = `${assetsBase}/${name}-dark.png${verDark}`;
+  const lightUrl = `${assetsBase}/${name}-light.png${verLight}`;
+  const sizeAttrs = [
+    width ? `width="${width}"` : '',
+    height ? `height="${height}"` : '',
+    align ? `align="${align}"` : '',
+  ].filter(Boolean).join(' ');
   const pic = [
     `<picture>`,
     `<source media="(prefers-color-scheme: dark)" srcset="${darkUrl}">`,
     `<source media="(prefers-color-scheme: light)" srcset="${lightUrl}">`,
-    `<img alt="${alt}" src="${lightUrl}" width="${width}">`,
+    `<img alt="${escapeHtml(alt)}" src="${lightUrl}" ${sizeAttrs}>`,
     `</picture>`,
   ].join('');
-  return href ? `<a href="${href}">${pic}</a>` : pic;
+  return href ? `<a href="${escapeHtml(href)}">${pic}</a>` : pic;
 }
 
 function isGovernancePr(pr) {
@@ -51,115 +155,234 @@ function isGovernancePr(pr) {
   return true;
 }
 
-function formatPrStatus(pr) {
-  if (pr.state === 'open' && pr.draft) return '`[Open Draft]`';
-  if (pr.state === 'open') return '`[Open Proposal]`';
-  if (pr.merged_at) return '`[Merged]`';
-  return '`[Closed]`';
+function prStatusKey(pr) {
+  if (pr.state === 'open' && pr.draft) return 'draft';
+  if (pr.state === 'open') return 'open';
+  if (pr.merged_at) return 'merged';
+  return 'closed';
 }
 
-function escapeMd(text) {
-  return String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ').trim();
+function mergeChronologicalDispatches(data, limit = 6) {
+  const items = [];
+  for (const a of (Array.isArray(data.recent_articles) ? data.recent_articles : [])) {
+    items.push({
+      date: String(a.date || '').slice(0, 10),
+      kind: 'BLOG',
+      action: 'read',
+      title: a.title || '',
+      url: a.url || '',
+    });
+  }
+  for (const e of (Array.isArray(data.recent_events) ? data.recent_events : [])) {
+    const kind = e.event_type === 'student-talks'
+      ? 'TALK'
+      : e.event_type === 'hacking-hours'
+        ? 'HACK'
+        : 'WORKSHOP';
+    items.push({
+      date: String(e.date || '').slice(0, 10),
+      kind,
+      action: 'watch',
+      title: e.title || '',
+      url: e.url || '',
+    });
+  }
+  return items
+    .filter((x) => x.date && x.title && x.url)
+    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
+    .slice(0, limit);
 }
 
-function generateReadme(data, govPrs, hashes) {
+function estimatePillWidth(label, count, hasDot = false, compact = false) {
+  const charW = compact ? 6.2 : 6.9;
+  const countW = compact ? 6.4 : 6.8;
+  const pad = compact ? 24 : 28;
+  const dotW = hasDot ? (compact ? 11 : 13) : 0;
+  const base = label.length * charW + (count !== undefined && count !== null && count !== '' ? String(count).length * countW + 8 : 0);
+  return Math.max(compact ? 72 : 76, Math.round(base + pad + dotW));
+}
+
+function buildNavItems(data, discordUrl, theme = 'dark') {
   const links = data.site?.links || {};
   const m = data.metrics || {};
   const gov = data.governance || {};
+  const a = PALETTES[theme].accent;
+  return [
+    { name: 'nav-website', label: 'Website', href: data.site?.url || 'https://open-neuromorphic.org/', dotColor: a.teal },
+    { name: 'nav-discord', label: 'Discord', href: discordUrl, dotColor: a.indigo },
+    { name: 'nav-software', label: 'Software', count: String(m.software_count || 0), href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', dotColor: a.blue },
+    { name: 'nav-hardware', label: 'Hardware', count: String(m.hardware_count || 0), href: links.hardware || 'https://open-neuromorphic.org/neuromorphic-computing/hardware/', dotColor: a.sage },
+    { name: 'nav-workshops', label: 'Workshops', count: String(m.events_total || 0), href: links.workshops || 'https://open-neuromorphic.org/workshops/', dotColor: a.ochre },
+    { name: 'nav-governance', label: 'Governance', href: gov.communications_repo || 'https://github.com/open-neuromorphic/communications', dotColor: a.plum },
+    { name: 'nav-youtube', label: 'YouTube', href: links.youtube_channel || 'https://www.youtube.com/@openneuromorphic', dotColor: a.terracotta },
+  ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, Boolean(item.dotColor)) }));
+}
+
+function buildGovDocItems(data) {
+  const gov = data.governance || {};
+  return [
+    { name: 'gov-charter', label: 'Organisational Charter', href: gov.charter_url || 'https://open-neuromorphic.org/about/governance/organisational-charter/' },
+    { name: 'gov-open-def', label: 'Open Definition Policy', href: 'https://github.com/open-neuromorphic/communications/blob/main/docs/policies/open-definition.md' },
+    { name: 'gov-leadership', label: 'Core Leadership', count: String(gov.core_leadership_count || 0), href: gov.governance_url || 'https://open-neuromorphic.org/about/governance/' },
+    { name: 'gov-voting', label: 'Voting Members', count: String(gov.voting_members_count || 0), href: gov.governance_url || 'https://open-neuromorphic.org/about/governance/' },
+  ].map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, false) }));
+}
+
+function buildRepoPulseItems(repoPulse, theme = 'dark') {
+  const a = PALETTES[theme].accent;
+  const items = [];
+  for (const r of repoPulse.repos) {
+    items.push({
+      name: `pulse-${r.key}-prs`,
+      label: `${r.shortLabel} PRs`,
+      count: String(r.prs_total),
+      dotColor: r.prs_ready > 0 ? a.sage : a.ochre,
+      href: `https://github.com/open-neuromorphic/${r.repo}/pulls`,
+    });
+    items.push({
+      name: `pulse-${r.key}-issues`,
+      label: `${r.shortLabel} Issues`,
+      count: String(r.issues_total),
+      dotColor: a.blue,
+      href: `https://github.com/open-neuromorphic/${r.repo}/issues`,
+    });
+  }
+  return items.map((item) => ({ ...item, width: estimatePillWidth(item.label, item.count, true, true) }));
+}
+
+function generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, assetsBase) {
+  const links = data.site?.links || {};
+  const m = data.metrics || {};
   const cn = data.collaboration_network || {};
   const discordUrl = `https://discord.gg/${DISCORD_INVITE_CODE}`;
   const supportersUrl = cn.supporters_url || links.supporters || 'https://open-neuromorphic.org/supporters/';
-  const collabCount = Number(cn.count || m.collaborators_count || 0);
-  const shorts = Array.isArray(data.research_shorts) ? data.research_shorts.slice(0, 3) : [];
-  const articles = Array.isArray(data.recent_articles) ? data.recent_articles.slice(0, 4) : [];
-  const events = Array.isArray(data.recent_events) ? data.recent_events.slice(0, 2) : [];
+  const missionBoardUrl = data.mission_board?.url || links.mission_board || 'https://open-neuromorphic.org/getting-involved/solving-neuromorphic-computings-key-challenges/';
+  const dispatches = mergeChronologicalDispatches(data, 6);
   const issues = Array.isArray(data.mission_board?.featured_issues)
     ? data.mission_board.featured_issues.slice(0, 5)
     : [];
+  const navItems = buildNavItems(data, discordUrl, 'dark');
+  const govDocs = buildGovDocItems(data);
+  const pulseItems = buildRepoPulseItems(repoPulse, 'dark');
 
   const lines = [];
-  lines.push(`<p align="center">${pictureTag({ name: 'hero', alt: 'Open Neuromorphic — Advancing Brain-Inspired Computing', width: '98%', href: data.site?.url || 'https://open-neuromorphic.org/', hashes })}</p>`);
-  lines.push('');
 
-  lines.push(`<p align="center">${[
-    pictureTag({ name: 'cta-discord', alt: `Join the Open Neuromorphic Discord (${m.discord_members || 0}+ members)`, width: '49%', href: discordUrl, hashes }),
-    pictureTag({ name: 'cta-contribute', alt: `Start Contributing (${m.mission_board_issues_count || 0} Mission Board issues)`, width: '49%', href: links.getting_involved || 'https://open-neuromorphic.org/getting-involved/', hashes }),
-  ].join('')}</p>`);
+  lines.push(`<p align="center">${pictureTag({ name: 'hero', alt: 'Open Neuromorphic — Advancing Brain-Inspired Computing', width: '100%', href: data.site?.url || 'https://open-neuromorphic.org/', hashes, assetsBase })}</p>`);
   lines.push('');
 
   lines.push(`<p align="center">`);
-  lines.push([
-    `  <a href="${data.site?.url || 'https://open-neuromorphic.org/'}">Website</a>`,
-    `<a href="${discordUrl}">Discord</a>`,
-    `<a href="${links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/'}">Software (${m.software_count || 0})</a>`,
-    `<a href="${links.hardware || 'https://open-neuromorphic.org/neuromorphic-computing/hardware/'}">Hardware (${m.hardware_count || 0})</a>`,
-    `<a href="${links.workshops || 'https://open-neuromorphic.org/workshops/'}">Workshops (${m.events_total || 0})</a>`,
-    `<a href="${gov.communications_repo || 'https://github.com/open-neuromorphic/communications'}">Governance</a>`,
-    `<a href="${links.youtube_channel || 'https://www.youtube.com/@openneuromorphic'}">YouTube</a>`,
-  ].join(' · '));
+  lines.push(`  ${navItems.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 4), height: '34', href: it.href, hashes, assetsBase })).join(' ')}`);
   lines.push(`</p>`);
   lines.push('');
 
-  lines.push(`### Ecosystem Momentum & Collaboration Network`);
-  lines.push('');
   lines.push(`<p align="center">${[
-    pictureTag({ name: 'kpi-community', alt: `Community Scale: ${m.discord_members || 0}+ Discord members`, width: '24%', href: discordUrl, hashes }),
-    pictureTag({ name: 'kpi-ecosystem', alt: `Open Ecosystem: ${m.software_count || 0} frameworks and ${m.hardware_count || 0} hardware platforms`, width: '24%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes }),
-    pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${collabCount} foundational collaborators and ${m.contributors_count || 0} contributors`, width: '24%', href: supportersUrl, hashes }),
-    pictureTag({ name: 'kpi-stewardship', alt: `Open Stewardship: ${m.initiatives_active || 0} active initiatives and ${m.mission_board_issues_count || 0} Mission Board issues`, width: '24%', href: links.mission_board || 'https://open-neuromorphic.org/getting-involved/', hashes }),
+    pictureTag({ name: 'cta-discord', alt: `Join the Open Neuromorphic Discord (${m.discord_members || 0}+ members)`, width: '49.5%', href: discordUrl, hashes, assetsBase }),
+    pictureTag({ name: 'cta-contribute', alt: `Start Contributing (${m.mission_board_issues_count || 0} Mission Board issues)`, width: '49.5%', href: links.getting_involved || 'https://open-neuromorphic.org/getting-involved/', hashes, assetsBase }),
   ].join('')}</p>`);
   lines.push('');
 
+  lines.push(`<p align="center">${pictureTag({ name: 'sec-ecosystem', alt: '01 Ecosystem & Scale', width: '100%', hashes, assetsBase })}</p>`);
+  lines.push(`<p align="center">${[
+    pictureTag({ name: 'kpi-community', alt: `Discord Community: ${m.discord_members || 0}+ researchers, engineers & students`, width: '24.8%', href: discordUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-ecosystem', alt: `Software Projects: ${m.software_count || 0} open frameworks & tools catalogued`, width: '24.8%', href: links.software || 'https://open-neuromorphic.org/neuromorphic-computing/software/', hashes, assetsBase }),
+    pictureTag({ name: 'kpi-collaboration', alt: `Collaboration Network: ${cn.count || 0} partner projects & institutions`, width: '24.8%', href: supportersUrl, hashes, assetsBase }),
+    pictureTag({ name: 'kpi-stewardship', alt: `Active Initiatives: ${m.initiatives_active || 0} community-led working groups`, width: '24.8%', href: missionBoardUrl, hashes, assetsBase }),
+  ].join('')}</p>`);
+
   if (shorts.length > 0) {
-    lines.push(`### Weekly Research Feed Highlights`);
-    lines.push('');
-    lines.push(`<p align="center">${shorts.map((s, idx) => pictureTag({ name: `short-${idx + 1}`, alt: escapeMd(s.title || `Research Short ${idx + 1}`), width: '32%', href: s.youtube_url || links.youtube_channel, hashes })).join('')}</p>`);
-    lines.push('');
-  }
-
-  lines.push(`### Latest Articles & Workshops`);
-  lines.push('');
-  for (const a of articles) {
-    lines.push(`- [${escapeMd(a.title)}](${a.url}) — *Blog · ${a.date}*`);
-  }
-  for (const e of events) {
-    const kind = e.event_type === 'student-talks' ? 'Student Talk' : e.event_type === 'hacking-hours' ? 'Hacking Hours' : 'Workshop';
-    lines.push(`- [${escapeMd(e.title)}](${e.url}) — *${kind} · ${e.date}*`);
+    lines.push(`<p align="center">${pictureTag({ name: 'sub-shorts', alt: 'Latest Research & Ecosystem Shorts', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push(`<p align="center">${shorts.map((s, idx) => pictureTag({ name: `short-${idx + 1}`, alt: `Watch Short: ${s.title}`, width: '32.6%', href: s.youtube_url || links.youtube_channel, hashes, assetsBase })).join('')}</p>`);
   }
   lines.push('');
 
-  lines.push(`### Open Governance (\`open-neuromorphic/communications\`)`);
+  lines.push(`<p align="center">${pictureTag({ name: 'sec-pulse', alt: '02 Active Repository Pulse — Website & Governance', width: '100%', hashes, assetsBase })}</p>`);
+  lines.push(`<p align="center">${pictureTag({ name: 'repo-pulse-infographic', alt: 'Open PRs and open issues for open-neuromorphic.github.io (Website) and communications (Governance)', width: '100%', hashes, assetsBase })}</p>`);
+  lines.push(`<p align="center">`);
+  lines.push(`  ${pulseItems.map((it) => pictureTag({ name: it.name, alt: `${it.label} (${it.count})`, width: String(it.width + 4), height: '32', href: it.href, hashes, assetsBase })).join(' ')}`);
+  lines.push(`</p>`);
   lines.push('');
-  if (govPrs.length > 0) {
-    for (const pr of govPrs) {
-      lines.push(`- ${formatPrStatus(pr)} [#${pr.number} ${escapeMd(pr.title)}](${pr.html_url})`);
+
+  if (dispatches.length > 0) {
+    lines.push(`<p align="center">${pictureTag({ name: 'sec-latest', alt: '03 Latest Dispatches — Chronological', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push('');
+    lines.push(`<table>`);
+    lines.push(`  <tbody>`);
+    for (const item of dispatches) {
+      const btnName = item.action === 'watch' ? 'btn-watch' : 'btn-read';
+      const btnW = item.action === 'watch' ? '74' : '68';
+      const btnAlt = item.action === 'watch' ? `Watch: ${item.title}` : `Read: ${item.title}`;
+      lines.push(`    <tr>`);
+      lines.push(`      <td nowrap><code>${escapeHtml(item.date)}</code></td>`);
+      lines.push(`      <td nowrap><sub><b>${escapeHtml(item.kind)}</b></sub></td>`);
+      lines.push(`      <td><strong>${escapeHtml(item.title)}</strong></td>`);
+      lines.push(`      <td align="right" width="90" nowrap>${pictureTag({ name: btnName, alt: btnAlt, width: btnW, height: '24', href: item.url, hashes, assetsBase })}</td>`);
+      lines.push(`    </tr>`);
     }
+    lines.push(`  </tbody>`);
+    lines.push(`</table>`);
     lines.push('');
   }
-  lines.push(`**Governance Docs:** [Organisational Charter](${gov.charter_url || 'https://github.com/open-neuromorphic/communications/blob/main/docs/ONM-Organisational-Charter.md'}) · [Open Definition Policy](https://github.com/open-neuromorphic/communications/blob/main/docs/policies/open-definition.md) · [Core Leadership Team (${gov.core_leadership_count || 0}) & Voting Members (${gov.voting_members_count || 0})](${gov.governance_url || 'https://open-neuromorphic.org/about/governance/'})`);
+
+  lines.push(`<p align="center">${pictureTag({ name: 'sec-governance', alt: '04 Open Governance', width: '100%', hashes, assetsBase })}</p>`);
+  if (govPrs.length > 0) {
+    lines.push(`<p align="center">${pictureTag({ name: 'sub-gov-prs', alt: 'Recent Pull Requests', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push(`<table>`);
+    lines.push(`  <tbody>`);
+    for (const pr of govPrs) {
+      const st = prStatusKey(pr);
+      lines.push(`    <tr>`);
+      lines.push(`      <td width="82" nowrap>${pictureTag({ name: `status-${st}`, alt: st.toUpperCase(), width: '62', height: '20', hashes, assetsBase })}</td>`);
+      lines.push(`      <td nowrap><code>#${pr.number}</code></td>`);
+      lines.push(`      <td>${escapeHtml(pr.title)}</td>`);
+      lines.push(`      <td align="right" width="84" nowrap>${pictureTag({ name: 'btn-view', alt: `View PR #${pr.number}`, width: '66', height: '24', href: pr.html_url, hashes, assetsBase })}</td>`);
+      lines.push(`    </tr>`);
+    }
+    lines.push(`  </tbody>`);
+    lines.push(`</table>`);
+  }
+  if (govIssues.length > 0) {
+    lines.push(`<p align="center">${pictureTag({ name: 'sub-gov-issues', alt: 'Recent Issue Queue Activity', width: '100%', hashes, assetsBase })}</p>`);
+    lines.push(`<table>`);
+    lines.push(`  <tbody>`);
+    for (const iss of govIssues) {
+      const upd = String(iss.updated_at || '').slice(0, 10);
+      lines.push(`    <tr>`);
+      lines.push(`      <td width="82" nowrap>${pictureTag({ name: 'status-issue', alt: 'ISSUE', width: '62', height: '20', hashes, assetsBase })}</td>`);
+      lines.push(`      <td nowrap><code>#${iss.number}</code></td>`);
+      lines.push(`      <td>${escapeHtml(iss.title)}</td>`);
+      lines.push(`      <td nowrap><sub><code>${escapeHtml(upd)}</code></sub></td>`);
+      lines.push(`      <td align="right" width="84" nowrap>${pictureTag({ name: 'btn-view', alt: `View issue #${iss.number}`, width: '66', height: '24', href: iss.html_url, hashes, assetsBase })}</td>`);
+      lines.push(`    </tr>`);
+    }
+    lines.push(`  </tbody>`);
+    lines.push(`</table>`);
+  }
+  lines.push(`<p align="center">`);
+  lines.push(`  ${govDocs.map((it) => pictureTag({ name: it.name, alt: it.count ? `${it.label} (${it.count})` : it.label, width: String(it.width + 4), height: '34', href: it.href, hashes, assetsBase })).join(' ')}`);
+  lines.push(`</p>`);
   lines.push('');
 
   if (issues.length > 0) {
-    lines.push(`<details open>`);
-    lines.push(`<summary><strong>Featured Good First / Help Wanted Issues (Mission Board)</strong> — ${m.mission_board_issues_count || issues.length} open across ${m.mission_board_projects_count || 0} repos</summary>`);
+    lines.push(`<p align="center">${pictureTag({ name: 'sec-mission', alt: '05 Mission Board — Good First & Help Wanted Issues', width: '100%', hashes, assetsBase })}</p>`);
     lines.push('');
+    lines.push(`<table>`);
+    lines.push(`  <tbody>`);
     for (const iss of issues) {
-      const tagBadge = iss.tags && iss.tags.length > 0 ? ` \`${iss.tags[0]}\`` : '';
-      lines.push(`- \`${iss.repo}\` — [${escapeMd(iss.title)}](${iss.url})${tagBadge}`);
+      const tagText = iss.tags && iss.tags.length > 0 ? ` &nbsp;<sub><code>${escapeHtml(iss.tags[0])}</code></sub>` : '';
+      lines.push(`    <tr>`);
+      lines.push(`      <td nowrap><code>${escapeHtml(iss.repo)}</code></td>`);
+      lines.push(`      <td>${escapeHtml(iss.title)}${tagText}</td>`);
+      lines.push(`      <td align="right" width="86" nowrap>${pictureTag({ name: 'btn-issue', alt: `Open issue in ${iss.repo}`, width: '68', height: '24', href: iss.url, hashes, assetsBase })}</td>`);
+      lines.push(`    </tr>`);
     }
+    lines.push(`  </tbody>`);
+    lines.push(`</table>`);
     lines.push('');
-    lines.push(`[Browse all curated issues on the Mission Board →](${data.mission_board?.url || 'https://open-neuromorphic.org/getting-involved/solving-neuromorphic-computings-key-challenges/'})`);
-    lines.push('');
-    lines.push(`</details>`);
+    lines.push(`<p align="center">${pictureTag({ name: 'btn-mission-all', alt: `Browse all ${m.mission_board_issues_count || issues.length} curated issues on the Mission Board`, width: '316', height: '34', href: missionBoardUrl, hashes, assetsBase })}</p>`);
     lines.push('');
   }
 
-  lines.push(`---`);
-  lines.push('');
-  lines.push(`<p align="center">`);
-  lines.push(`  Building neuromorphic hardware, software, or research? <a href="${links.getting_involved || 'https://open-neuromorphic.org/getting-involved/'}"><strong>Host a workshop, list your platform, or partner with ONM’s dissemination channels.</strong></a>`);
-  lines.push(`</p>`);
-  lines.push(`<p align="center"><sub>Auto-compiled daily from <a href="https://open-neuromorphic.org/">open-neuromorphic.org</a> · <a href="https://github.com/open-neuromorphic/communications">open-neuromorphic/communications</a> · Public Discord &amp; GitHub APIs</sub></p>`);
+  lines.push(`<p align="center">${pictureTag({ name: 'footer', alt: 'Building neuromorphic hardware, software, or open science? Get Involved with Open Neuromorphic.', width: '100%', href: links.getting_involved || 'https://open-neuromorphic.org/getting-involved/', hashes, assetsBase })}</p>`);
   lines.push('');
 
   return lines.join('\n');
@@ -172,7 +395,7 @@ async function loadPuppeteer() {
   return (await import('puppeteer')).default;
 }
 
-async function renderAllAssets(data, assetsDir) {
+async function renderAllAssets(data, repoPulse, shorts, assetsDir) {
   const puppeteer = await loadPuppeteer();
   await fs.mkdir(assetsDir, { recursive: true });
   const launchOpts = { args: ['--no-sandbox', '--disable-setuid-sandbox'] };
@@ -181,17 +404,59 @@ async function renderAllAssets(data, assetsDir) {
   }
   const browser = await puppeteer.launch(launchOpts);
   const hashes = {};
-  const shorts = Array.isArray(data.research_shorts) ? data.research_shorts.slice(0, 3) : [];
+  const m = data.metrics || {};
+  const discordUrl = `https://discord.gg/${DISCORD_INVITE_CODE}`;
+  const govDocs = buildGovDocItems(data);
 
   const jobs = [
     { name: 'hero', render: (t) => renderHeroCard(data, t) },
+    ...buildNavItems(data, discordUrl, 'dark').map((it, idx) => ({
+      name: it.name,
+      render: (t) => {
+        const themed = buildNavItems(data, discordUrl, t)[idx];
+        return renderNavPill({ label: themed.label, count: themed.count, dotColor: themed.dotColor, width: themed.width }, t);
+      },
+    })),
     { name: 'cta-discord', render: (t) => renderCtaCard('discord', data, t) },
     { name: 'cta-contribute', render: (t) => renderCtaCard('contribute', data, t) },
+    { name: 'sec-ecosystem', render: (t) => renderSectionHeader({ index: '01', title: 'Ecosystem & Scale', meta: 'Live daily snapshot', accent: 'teal' }, t) },
     { name: 'kpi-community', render: (t) => renderKpiCard('community', data, t) },
     { name: 'kpi-ecosystem', render: (t) => renderKpiCard('ecosystem', data, t) },
     { name: 'kpi-collaboration', render: (t) => renderKpiCard('collaboration', data, t) },
     { name: 'kpi-stewardship', render: (t) => renderKpiCard('stewardship', data, t) },
-    ...shorts.map((item, idx) => ({ name: `short-${idx + 1}`, render: (t) => renderShortsCard(item, idx, t) })),
+    ...(shorts.length > 0 ? [
+      { name: 'sub-shorts', render: (t) => renderSubHeader({ label: 'Latest Research & Ecosystem Shorts', meta: 'youtube.com/@openneuromorphic', accent: 'terracotta' }, t) },
+      ...shorts.map((item, i) => ({ name: `short-${i + 1}`, render: (t) => renderShortsCard(item, i, t) })),
+    ] : []),
+    { name: 'sec-pulse', render: (t) => renderSectionHeader({ index: '02', title: 'Repository Pulse', meta: 'Website & Governance', accent: 'sage' }, t) },
+    { name: 'repo-pulse-infographic', render: (t) => renderRepoPulseInfographic(repoPulse, t) },
+    ...buildRepoPulseItems(repoPulse, 'dark').map((it, idx) => ({
+      name: it.name,
+      render: (t) => {
+        const themed = buildRepoPulseItems(repoPulse, t)[idx];
+        return renderNavPill({ label: themed.label, count: themed.count, dotColor: themed.dotColor, width: themed.width, compact: true }, t);
+      },
+    })),
+    { name: 'sec-latest', render: (t) => renderSectionHeader({ index: '03', title: 'Latest Dispatches', meta: 'Chronological · Blog & Talks', accent: 'blue' }, t) },
+    { name: 'sec-governance', render: (t) => renderSectionHeader({ index: '04', title: 'Open Governance', meta: 'open-neuromorphic/communications', accent: 'plum' }, t) },
+    { name: 'sub-gov-prs', render: (t) => renderSubHeader({ label: 'Recent Pull Requests', meta: 'Policy & governance reviews', accent: 'plum' }, t) },
+    { name: 'sub-gov-issues', render: (t) => renderSubHeader({ label: 'Recent Issue Queue Activity', meta: 'Sorted by last updated', accent: 'blue' }, t) },
+    ...govDocs.map((it) => ({
+      name: it.name,
+      render: (t) => renderNavPill({ label: it.label, count: it.count, width: it.width }, t),
+    })),
+    { name: 'sec-mission', render: (t) => renderSectionHeader({ index: '05', title: 'Mission Board', meta: `${m.mission_board_issues_count || 0} open · ${m.mission_board_projects_count || 0} repos`, accent: 'ochre' }, t) },
+    { name: 'btn-read', render: (t) => renderActionButton({ label: 'Read ↗', width: 68, height: 24 }, t) },
+    { name: 'btn-watch', render: (t) => renderActionButton({ label: 'Watch ↗', width: 74, height: 24 }, t) },
+    { name: 'btn-view', render: (t) => renderActionButton({ label: 'View ↗', width: 66, height: 24 }, t) },
+    { name: 'btn-issue', render: (t) => renderActionButton({ label: 'Issue ↗', width: 68, height: 24 }, t) },
+    { name: 'btn-mission-all', render: (t) => renderActionButton({ label: `Browse all ${m.mission_board_issues_count || 0} Mission Board issues →`, width: 316, height: 34, variant: 'teal' }, t) },
+    { name: 'status-open', render: (t) => renderStatusChip('open', t) },
+    { name: 'status-draft', render: (t) => renderStatusChip('draft', t) },
+    { name: 'status-merged', render: (t) => renderStatusChip('merged', t) },
+    { name: 'status-closed', render: (t) => renderStatusChip('closed', t) },
+    { name: 'status-issue', render: (t) => renderStatusChip('issue', t) },
+    { name: 'footer', render: (t) => renderFooterCard(data, t) },
   ];
 
   try {
@@ -224,37 +489,141 @@ async function main() {
     ? JSON.parse(await fs.readFile(opts.localData, 'utf8'))
     : await fetchJson(SITE_DATA_URL);
 
-  try {
-    const discord = await fetchJson(DISCORD_API_URL);
-    if (Number.isFinite(discord.approximate_member_count) && discord.approximate_member_count > 0) {
-      data.metrics.discord_members = discord.approximate_member_count;
+  if (!opts.localData) {
+    try {
+      const discord = await fetchJson(DISCORD_API_URL);
+      if (Number.isFinite(discord.approximate_member_count) && discord.approximate_member_count > 0) {
+        data.metrics.discord_members = discord.approximate_member_count;
+      }
+      if (Number.isFinite(discord.approximate_presence_count) && discord.approximate_presence_count >= 0) {
+        data.metrics.discord_online = discord.approximate_presence_count;
+      }
+    } catch (err) {
+      console.warn('Warning: Discord API unavailable, using site snapshot:', err.message);
     }
-  } catch (err) {
-    console.warn('Warning: Discord API unavailable, using site snapshot:', err.message);
   }
 
+  const ghHeaders = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+
   let govPrs = [];
+  let commsAllPrs = [];
   try {
-    const headers = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
-    const prs = await fetchJson(COMMS_PRS_URL, headers);
-    govPrs = (Array.isArray(prs) ? prs : []).filter(isGovernancePr).slice(0, 3);
+    const prs = opts.localCommsPrs
+      ? JSON.parse(await fs.readFile(opts.localCommsPrs, 'utf8'))
+      : await fetchJson(COMMS_PRS_URL, ghHeaders);
+    commsAllPrs = Array.isArray(prs) ? prs : [];
+    govPrs = commsAllPrs.filter(isGovernancePr).slice(0, 3);
   } catch (err) {
     console.warn('Warning: communications PR feed unavailable:', err.message);
   }
 
+  let commsIssuesPayload = { total_count: 0, items: [] };
+  try {
+    commsIssuesPayload = opts.localCommsIssues
+      ? JSON.parse(await fs.readFile(opts.localCommsIssues, 'utf8'))
+      : await fetchJson(COMMS_OPEN_ISSUES_URL, ghHeaders);
+  } catch (err) {
+    console.warn('Warning: communications issue feed unavailable:', err.message);
+  }
+  const govIssues = (Array.isArray(commsIssuesPayload.items) ? commsIssuesPayload.items : []).slice(0, 4);
+
+  let websitePrs = [];
+  try {
+    websitePrs = opts.localWebsitePrs
+      ? JSON.parse(await fs.readFile(opts.localWebsitePrs, 'utf8'))
+      : await fetchJson(WEBSITE_OPEN_PRS_URL, ghHeaders);
+    if (!Array.isArray(websitePrs)) websitePrs = [];
+  } catch (err) {
+    console.warn('Warning: website open PRs unavailable:', err.message);
+  }
+
+  let websiteIssuesPayload = { total_count: 0, items: [] };
+  try {
+    websiteIssuesPayload = opts.localWebsiteIssues
+      ? JSON.parse(await fs.readFile(opts.localWebsiteIssues, 'utf8'))
+      : await fetchJson(WEBSITE_OPEN_ISSUES_URL, ghHeaders);
+  } catch (err) {
+    console.warn('Warning: website open issues unavailable:', err.message);
+  }
+
+  let commsOpenPrs = commsAllPrs.filter((pr) => pr.state === 'open');
+  if (!opts.localCommsPrs) {
+    try {
+      const openList = await fetchJson(COMMS_OPEN_PRS_URL, ghHeaders);
+      if (Array.isArray(openList)) commsOpenPrs = openList;
+    } catch (err) {
+      console.warn('Warning: communications open PR count fallback used:', err.message);
+    }
+  }
+
+  const repoPulse = {
+    repos: [
+      {
+        key: 'website',
+        label: 'Website',
+        shortLabel: 'Website',
+        repo: 'open-neuromorphic.github.io',
+        prs_total: websitePrs.length,
+        prs_ready: websitePrs.filter((p) => !p.draft).length,
+        prs_draft: websitePrs.filter((p) => p.draft).length,
+        issues_total: Number(websiteIssuesPayload.total_count || 0),
+      },
+      {
+        key: 'governance',
+        label: 'Governance',
+        shortLabel: 'Governance',
+        repo: 'communications',
+        prs_total: commsOpenPrs.length,
+        prs_ready: commsOpenPrs.filter((p) => !p.draft).length,
+        prs_draft: commsOpenPrs.filter((p) => p.draft).length,
+        issues_total: Number(commsIssuesPayload.total_count || 0),
+      },
+    ],
+  };
+
+  let shorts = Array.isArray(data.research_shorts) ? data.research_shorts.slice(0, 3) : [];
+  if (shorts.length === 0) {
+    try {
+      const xml = opts.localShortsXml
+        ? await fs.readFile(opts.localShortsXml, 'utf8')
+        : await fetchText(YOUTUBE_SHORTS_RSS);
+      shorts = parseShortsFromRss(xml, 3);
+    } catch (err) {
+      console.warn('Warning: YouTube Shorts RSS unavailable:', err.message);
+    }
+  }
+
+  if (!opts.skipImages && shorts.length > 0) {
+    for (const s of shorts) {
+      if (!s.video_id && s.youtube_url) {
+        const m = String(s.youtube_url).match(/(?:shorts\/|v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (m) s.video_id = m[1];
+      }
+      if (s.video_id && !s.thumbnail_data_url) {
+        const localThumb = path.join(opts.outDir, 'thumbs', `${s.video_id}.jpg`);
+        try {
+          const buf = await fs.readFile(localThumb);
+          s.thumbnail_data_url = `data:image/jpeg;base64,${buf.toString('base64')}`;
+        } catch {
+          s.thumbnail_data_url = await inlineThumbnailDataUrl(s.thumbnail_url, s.video_id);
+        }
+      }
+    }
+  }
+
   const assetsDir = path.join(opts.outDir, 'dist-assets');
-  const hashes = opts.skipImages ? {} : await renderAllAssets(data, assetsDir);
+  const hashes = opts.skipImages ? {} : await renderAllAssets(data, repoPulse, shorts, assetsDir);
 
   if (!opts.skipImages) {
     await fs.writeFile(path.join(assetsDir, 'manifest.json'), `${JSON.stringify(hashes, null, 2)}\n`);
   }
 
-  const readme = generateReadme(data, govPrs, hashes);
+  const readme = generateReadme(data, govPrs, govIssues, repoPulse, shorts, hashes, opts.assetsBase);
   const profileDir = path.join(opts.outDir, 'profile');
   await fs.mkdir(profileDir, { recursive: true });
   await fs.writeFile(path.join(profileDir, 'README.md'), readme);
 
-  console.log(`Generated profile/README.md (${readme.length} bytes) and ${Object.keys(hashes).length} image assets.`);
+  console.log(`Generated profile/README.md (${readme.length} bytes), ${Object.keys(hashes).length} assets, ${shorts.length} shorts, ${govIssues.length} gov issues.`);
 }
 
 main().catch((err) => {

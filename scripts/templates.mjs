@@ -1,45 +1,78 @@
-const PALETTES = {
+const FONT_SANS = '"Inter", "Helvetica Neue", "Lato", "Liberation Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+const FONT_MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
+
+export const PALETTES = {
   dark: {
-    canvas: '#131b26',
-    surface: '#1c2533',
-    surfaceSoft: '#222d3e',
-    border: '#2d3a4d',
-    hexStroke: 'rgba(148, 163, 184, 0.11)',
-    fg: '#eef2f6',
-    muted: '#94a3b8',
-    label: '#cbd5e1',
-    subtle: '#64748b',
+    canvas: '#121a22',
+    canvasDeep: '#0f161d',
+    surface: '#17212b',
+    surfaceSoft: '#1d2935',
+    border: '#2b3a48',
+    borderStrong: '#3d5063',
+    rule: '#23303d',
+    fg: '#f2efe8',
+    label: '#ced4dc',
+    muted: '#93a0ad',
+    subtle: '#6c7b8a',
+    glowPrimary: 'rgba(94, 168, 167, 0.14)',
+    glowSecondary: 'rgba(163, 108, 168, 0.11)',
+    glowWarm: 'rgba(224, 123, 66, 0.08)',
     accent: {
-      teal: '#4ca6a8',
-      blue: '#5b8fb9',
-      ochre: '#d4a24c',
-      lavender: '#9b72b0',
-      sage: '#78a879',
-      terracotta: '#d97246',
+      teal: '#5ea8a7',
+      terracotta: '#e07b42',
+      ochre: '#e2b254',
+      plum: '#a36ca8',
+      blue: '#5689b8',
+      sage: '#7ba66e',
+      indigo: '#787cb8',
     },
-    ctaDiscordBg: 'linear-gradient(135deg, #1b2838 0%, #1c313a 100%)',
-    ctaContribBg: 'linear-gradient(135deg, #242138 0%, #2c2536 100%)',
+    pillBg: '#16202a',
+    pillText: '#e8e4dc',
+    chipOpenBg: 'rgba(123, 166, 110, 0.16)',
+    chipOpenBorder: 'rgba(123, 166, 110, 0.48)',
+    chipDraftBg: 'rgba(226, 178, 84, 0.16)',
+    chipDraftBorder: 'rgba(226, 178, 84, 0.48)',
+    chipMergedBg: 'rgba(163, 108, 168, 0.16)',
+    chipMergedBorder: 'rgba(163, 108, 168, 0.48)',
+    chipIssueBg: 'rgba(86, 137, 184, 0.16)',
+    chipIssueBorder: 'rgba(86, 137, 184, 0.48)',
+    barTrack: '#1f2c39',
   },
   light: {
-    canvas: '#f4f7fb',
+    canvas: '#f7f5f0',
+    canvasDeep: '#f2efe8',
     surface: '#ffffff',
-    surfaceSoft: '#f1f5f9',
-    border: '#d6dee8',
-    hexStroke: 'rgba(71, 85, 105, 0.10)',
-    fg: '#141d28',
-    muted: '#475569',
-    label: '#334155',
-    subtle: '#64748b',
+    surfaceSoft: '#f2efe9',
+    border: '#dcd7cd',
+    borderStrong: '#c1bbb0',
+    rule: '#e5e1d8',
+    fg: '#172029',
+    label: '#38424d',
+    muted: '#616d79',
+    subtle: '#848f9a',
+    glowPrimary: 'rgba(44, 122, 121, 0.08)',
+    glowSecondary: 'rgba(125, 74, 130, 0.06)',
+    glowWarm: 'rgba(196, 92, 38, 0.05)',
     accent: {
-      teal: '#2f8284',
-      blue: '#3b6d96',
-      ochre: '#b07e28',
-      lavender: '#79528f',
-      sage: '#528053',
-      terracotta: '#b8542a',
+      teal: '#2c7a79',
+      terracotta: '#c45c26',
+      ochre: '#b58322',
+      plum: '#7d4a82',
+      blue: '#326291',
+      sage: '#4c7a40',
+      indigo: '#4e5291',
     },
-    ctaDiscordBg: 'linear-gradient(135deg, #ecf7f7 0%, #e6f2f8 100%)',
-    ctaContribBg: 'linear-gradient(135deg, #f3eef7 0%, #faf1eb 100%)',
+    pillBg: '#ffffff',
+    pillText: '#222b35',
+    chipOpenBg: 'rgba(76, 122, 64, 0.11)',
+    chipOpenBorder: 'rgba(76, 122, 64, 0.38)',
+    chipDraftBg: 'rgba(181, 131, 34, 0.11)',
+    chipDraftBorder: 'rgba(181, 131, 34, 0.38)',
+    chipMergedBg: 'rgba(125, 74, 130, 0.11)',
+    chipMergedBorder: 'rgba(125, 74, 130, 0.38)',
+    chipIssueBg: 'rgba(50, 98, 145, 0.11)',
+    chipIssueBorder: 'rgba(50, 98, 145, 0.38)',
+    barTrack: '#e9e5dc',
   },
 };
 
@@ -52,22 +85,7 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-function formatCompact(n) {
-  const num = Number(n || 0);
-  if (num >= 1000) {
-    return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}k+`;
-  }
-  return num.toLocaleString('en-US');
-}
-
-function hexPatternSvg(stroke) {
-  const encoded = encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="48" viewBox="0 0 56 48"><path d="M14 2 L42 2 L54 24 L42 46 L14 46 L2 24 Z" fill="none" stroke="${stroke}" stroke-width="1"/></svg>`
-  );
-  return `url("data:image/svg+xml,${encoded}")`;
-}
-
-function wrapPage(width, height, theme, innerHtml) {
+function wrapPage(width, height, theme, innerHtml, padX = 0) {
   const p = PALETTES[theme];
   return `<!doctype html>
 <html lang="en">
@@ -81,171 +99,215 @@ function wrapPage(width, height, theme, innerHtml) {
     overflow: hidden;
     background: transparent;
     color: ${p.fg};
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    font-family: ${FONT_SANS};
     -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
   }
-  .gutter {
+  .frame {
     width: ${width}px;
     height: ${height}px;
-    padding: 0 5px;
+    padding: 0 ${padX}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: transparent;
   }
+  .mono { font-family: ${FONT_MONO}; }
 </style>
 </head>
-<body><div class="gutter">${innerHtml}</div></body>
+<body><div class="frame">${innerHtml}</div></body>
 </html>`;
+}
+
+function spectrumHairline(a, height = 2) {
+  return `<div style="position:absolute;top:0;left:0;right:0;height:${height}px;display:flex;">
+    <div style="flex:1;background:${a.teal};"></div>
+    <div style="flex:1;background:${a.blue};"></div>
+    <div style="flex:1;background:${a.indigo};"></div>
+    <div style="flex:1;background:${a.plum};"></div>
+    <div style="flex:1;background:${a.terracotta};"></div>
+    <div style="flex:1;background:${a.ochre};"></div>
+    <div style="flex:1;background:${a.sage};"></div>
+  </div>`;
+}
+
+function constellationMark(a, p) {
+  return `<svg width="96" height="96" viewBox="0 0 112 112" fill="none" aria-hidden="true" style="flex-shrink:0;">
+    <circle cx="56" cy="56" r="46" stroke="${p.border}" stroke-width="1" stroke-dasharray="2 4"/>
+    <circle cx="56" cy="56" r="28" stroke="${p.rule}" stroke-width="1"/>
+    <g stroke-width="1.25" stroke-linecap="round">
+      <line x1="56" y1="56" x2="26" y2="34" stroke="${a.teal}" opacity="0.8"/>
+      <line x1="56" y1="56" x2="84" y2="30" stroke="${a.blue}" opacity="0.8"/>
+      <line x1="56" y1="56" x2="90" y2="68" stroke="${a.sage}" opacity="0.8"/>
+      <line x1="56" y1="56" x2="54" y2="94" stroke="${a.plum}" opacity="0.75"/>
+      <line x1="56" y1="56" x2="22" y2="74" stroke="${a.ochre}" opacity="0.75"/>
+      <line x1="26" y1="34" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7"/>
+      <line x1="84" y1="30" x2="56" y2="16" stroke="${p.borderStrong}" opacity="0.7"/>
+      <line x1="22" y1="74" x2="54" y2="94" stroke="${p.borderStrong}" opacity="0.55"/>
+    </g>
+    <polygon points="56,43 67.5,49.5 67.5,62.5 56,69 44.5,62.5 44.5,49.5" fill="${a.teal}" fill-opacity="0.94"/>
+    <circle cx="26" cy="34" r="7.5" fill="${a.terracotta}"/>
+    <circle cx="84" cy="30" r="6.5" fill="${a.ochre}"/>
+    <circle cx="90" cy="68" r="6" fill="${a.sage}"/>
+    <circle cx="56" cy="16" r="5" fill="${a.plum}"/>
+    <circle cx="22" cy="74" r="5.5" fill="${a.blue}"/>
+    <circle cx="54" cy="94" r="4.5" fill="${a.terracotta}" fill-opacity="0.85"/>
+    <circle cx="39" cy="49" r="2.2" fill="${p.fg}" opacity="0.7"/>
+    <circle cx="71" cy="44" r="2" fill="${p.fg}" opacity="0.6"/>
+  </svg>`;
 }
 
 export function renderHeroCard(data, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   const members = Number(data.metrics?.discord_members || 0);
-  const memberPill = members > 0 ? `${members.toLocaleString('en-US')}+ on Discord` : 'Join our Discord';
+  const memberStr = members > 0 ? `${members.toLocaleString('en-US')}+` : '3,300+';
+
   const html = `
-  <div style="width:870px;height:196px;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid ${p.border};border-radius:14px;overflow:hidden;background:${p.canvas};background-image:radial-gradient(circle at 22% 50%, rgba(76,166,168,0.16), transparent 45%),radial-gradient(circle at 80% 35%, rgba(155,114,176,0.14), transparent 42%),${hexPatternSvg(p.hexStroke)};position:relative;">
-    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,${a.teal} 0%,${a.blue} 20%,${a.ochre} 40%,${a.lavender} 60%,${a.sage} 80%,${a.terracotta} 100%);"></div>
-    <div style="display:flex;align-items:center;gap:24px;min-width:0;">
-      <svg width="164" height="142" viewBox="0 0 220 180" fill="none" aria-hidden="true" style="flex-shrink:0;">
-        <g stroke-width="1.8" stroke-linecap="round" opacity="0.85">
-          <line x1="110" y1="88" x2="54" y2="54" stroke="${a.teal}"/>
-          <line x1="110" y1="88" x2="72" y2="132" stroke="${a.ochre}"/>
-          <line x1="110" y1="88" x2="162" y2="50" stroke="${a.blue}"/>
-          <line x1="110" y1="88" x2="170" y2="128" stroke="${a.sage}"/>
-          <line x1="110" y1="88" x2="112" y2="30" stroke="${a.lavender}"/>
-          <line x1="110" y1="88" x2="122" y2="148" stroke="${a.terracotta}"/>
-          <line x1="54" y1="54" x2="26" y2="90" stroke="${a.lavender}"/>
-          <line x1="162" y1="50" x2="196" y2="86" stroke="${a.ochre}"/>
-          <line x1="72" y1="132" x2="34" y2="116" stroke="${a.terracotta}"/>
-        </g>
-        <polygon points="110,64 131,76 131,100 110,112 89,100 89,76" fill="${a.teal}" fill-opacity="0.92"/>
-        <circle cx="56" cy="54" r="18" fill="${a.terracotta}" fill-opacity="0.9"/>
-        <polygon points="74,116 92,146 56,146" fill="${a.blue}" fill-opacity="0.88"/>
-        <rect x="148" y="34" width="28" height="28" rx="4" fill="${a.ochre}" fill-opacity="0.9"/>
-        <polygon points="168,108 184,115 190,131 184,147 168,154 152,147 146,131 152,115" fill="${a.sage}" fill-opacity="0.9"/>
-        <circle cx="112" cy="30" r="13" fill="${a.lavender}" fill-opacity="0.9"/>
-        <circle cx="26" cy="90" r="11" fill="${a.lavender}" fill-opacity="0.82"/>
-        <circle cx="196" cy="86" r="10" fill="${a.teal}" fill-opacity="0.82"/>
-        <rect x="108" y="136" width="24" height="24" rx="4" fill="${a.blue}" fill-opacity="0.85"/>
-        <polygon points="40,104 54,126 26,126" fill="${a.terracotta}" fill-opacity="0.82"/>
-        <polygon points="88,42 100,49 100,63 88,70 76,63 76,49" fill="${a.sage}" fill-opacity="0.85"/>
-        <circle cx="144" cy="88" r="9" fill="${a.terracotta}" fill-opacity="0.92"/>
-        <circle cx="136" cy="126" r="7" fill="${a.ochre}" fill-opacity="0.9"/>
-        <circle cx="38" cy="36" r="5" fill="${a.teal}"/>
-        <circle cx="182" cy="34" r="5" fill="${a.lavender}"/>
-        <circle cx="18" cy="136" r="4" fill="${a.ochre}"/>
-      </svg>
+  <div style="width:860px;height:164px;border:1px solid ${p.border};border-radius:10px;background:${p.canvas};position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:28px 34px;">
+    <div style="position:absolute;top:0;left:0;width:88px;height:2px;background:${a.teal};"></div>
+    <div style="display:flex;align-items:center;gap:28px;min-width:0;">
+      ${constellationMark(a, p)}
       <div style="min-width:0;">
-        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${a.teal};margin-bottom:6px;white-space:nowrap;">
-          Global Open-Source Community · Research &amp; Dissemination
+        <div class="mono" style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:${p.muted};margin-bottom:9px;">
+          <span style="color:${a.teal};margin-right:7px;">●</span>Global Open-Source Community · Research &amp; Dissemination
         </div>
-        <h1 style="font-size:40px;font-weight:800;letter-spacing:-0.02em;line-height:1.05;color:${p.fg};margin-bottom:8px;">
+        <h1 style="font-size:36px;font-weight:700;letter-spacing:-0.028em;line-height:1.06;color:${p.fg};margin-bottom:9px;">
           Open Neuromorphic
         </h1>
-        <p style="font-size:14.5px;line-height:1.4;color:${p.muted};max-width:460px;">
-          Open community, software, hardware &amp; research dissemination engine for brain-inspired computing.
+        <p style="font-size:13.5px;font-weight:400;line-height:1.45;color:${p.muted};max-width:460px;">
+          Open software, hardware benchmarks, education, and peer-reviewed science for brain-inspired computing.
         </p>
       </div>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;">
-      <div style="font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;background:${p.surface};border:1px solid ${a.teal};color:${p.fg};white-space:nowrap;">
-        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${a.teal};margin-right:6px;"></span>${escapeHtml(memberPill)}
-      </div>
-      <div style="font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:${p.muted};">
-        open-neuromorphic.org ↗
+    <div style="display:flex;align-items:stretch;gap:24px;flex-shrink:0;padding-left:24px;border-left:1px solid ${p.rule};height:88px;">
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:6px;">
+        <div class="mono" style="font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:${p.subtle};">Discord Community</div>
+        <div style="font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:${p.fg};">${escapeHtml(memberStr)}</div>
+        <div class="mono" style="font-size:10.5px;color:${a.teal};margin-top:2px;">open-neuromorphic.org ↗</div>
       </div>
     </div>
   </div>`;
-  return { width: 880, height: 196, html: wrapPage(880, 196, theme, html) };
+  return { width: 860, height: 164, html: wrapPage(860, 164, theme, html) };
+}
+
+export function renderNavPill({ label, count, dotColor, width, compact = false }, theme = 'dark') {
+  const p = PALETTES[theme];
+  const dotSize = compact ? 5.5 : 6.5;
+  const dotHtml = dotColor
+    ? `<span style="width:${dotSize}px;height:${dotSize}px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span>`
+    : '';
+  const countHtml = count !== undefined && count !== null && count !== ''
+    ? `<span class="mono" style="font-size:${compact ? '10' : '10.5'}px;font-weight:600;color:${p.muted};margin-left:1px;">${escapeHtml(count)}</span>`
+    : '';
+
+  const html = `
+  <div style="width:${width}px;height:${compact ? 30 : 32}px;border:1px solid ${p.border};border-radius:999px;background:${p.pillBg};display:inline-flex;align-items:center;justify-content:center;gap:${compact ? 5.5 : 6.5}px;padding:0 ${compact ? 11 : 13}px;white-space:nowrap;">
+    ${dotHtml}
+    <span style="font-size:${compact ? '10.5' : '11.5'}px;font-weight:600;letter-spacing:0.01em;color:${p.pillText};">${escapeHtml(label)}</span>
+    ${countHtml}
+  </div>`;
+  const frameH = compact ? 32 : 34;
+  return { width: width + 4, height: frameH, html: wrapPage(width + 4, frameH, theme, html, 2) };
 }
 
 export function renderCtaCard(kind, data, theme = 'dark') {
   const p = PALETTES[theme];
   const a = p.accent;
   const isDiscord = kind === 'discord';
-  const accentColor = isDiscord ? a.teal : a.lavender;
-  const bg = isDiscord ? p.ctaDiscordBg : p.ctaContribBg;
+  const accentColor = isDiscord ? a.teal : a.plum;
+  const glowColor = isDiscord ? p.glowPrimary : p.glowSecondary;
   const members = Number(data.metrics?.discord_members || 0);
   const issuesCount = Number(data.metrics?.mission_board_issues_count || 0);
   const projectsCount = Number(data.metrics?.mission_board_projects_count || 0);
   const volunteerCount = Number(data.metrics?.volunteer_opportunities_count || 0);
 
-  const kicker = isDiscord ? 'Primary Hub · Free &amp; Open' : 'First-Time &amp; Active Builders';
+  const kicker = isDiscord ? 'Community Hub · Free & Open' : 'Builders & Maintainers';
   const title = isDiscord ? 'Join the Discord' : 'Start Contributing';
   const body = isDiscord
-    ? `<strong>${members.toLocaleString('en-US')}+ practitioners</strong> across #general, #hardware, #software &amp; #paper-reading.`
-    : `<strong>${issuesCount} Mission Board issues</strong> across ${projectsCount} repos · ${volunteerCount} open volunteer roles.`;
-  const cta = isDiscord ? 'Open invite →' : 'Explore ways to help →';
-
-  const iconSvg = isDiscord
-    ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="${accentColor}"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>`
-    : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${accentColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`;
+    ? `${members.toLocaleString('en-US')}+ practitioners across #hardware, #software &amp; #paper-reading.`
+    : `${issuesCount} Mission Board issues across ${projectsCount} repos · ${volunteerCount} volunteer roles.`;
+  const cta = isDiscord ? 'Open invite →' : 'Get involved →';
 
   const html = `
-  <div style="width:430px;height:138px;border:1px solid ${p.border};border-radius:12px;overflow:hidden;background:${bg};padding:17px 20px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
-    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:${accentColor};"></div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+  <div style="width:424px;height:106px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};background-image:radial-gradient(circle at 95% 10%, ${glowColor}, transparent 52%);padding:18px 22px 17px 24px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:14px;bottom:14px;left:0;width:3px;border-radius:0 2px 2px 0;background:${accentColor};"></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
       <div>
-        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${accentColor};margin-bottom:3px;">${kicker}</div>
-        <div style="font-size:22px;font-weight:800;color:${p.fg};letter-spacing:-0.015em;line-height:1.1;">${title}</div>
+        <div class="mono" style="font-size:9.5px;font-weight:700;letter-spacing:0.13em;text-transform:uppercase;color:${accentColor};margin-bottom:4px;">${kicker}</div>
+        <div style="font-size:19px;font-weight:700;color:${p.fg};letter-spacing:-0.015em;line-height:1.15;">${title}</div>
       </div>
-      <div style="width:44px;height:44px;border-radius:10px;background:${p.surface};border:1px solid ${p.border};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        ${iconSvg}
-      </div>
+      <div class="mono" style="font-size:11px;font-weight:700;color:${accentColor};white-space:nowrap;">${cta}</div>
     </div>
-    <p style="font-size:13px;line-height:1.38;color:${p.label};">${body}</p>
-    <div style="font-size:13px;font-weight:700;color:${accentColor};">${cta}</div>
+    <p style="font-size:12px;line-height:1.4;color:${p.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${body}</p>
   </div>`;
-  return { width: 440, height: 138, html: wrapPage(440, 138, theme, html) };
+  return { width: 430, height: 106, html: wrapPage(430, 106, theme, html, 3) };
 }
 
-function kpiSchematic(kind, a, p) {
+export function renderSectionHeader({ index, title, meta, accent = 'teal' }, theme = 'dark') {
+  const p = PALETTES[theme];
+  const color = p.accent[accent] || p.accent.teal;
+
+  const html = `
+  <div style="width:860px;height:48px;display:flex;flex-direction:column;justify-content:flex-end;background:transparent;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;padding-bottom:9px;">
+      <div style="display:flex;align-items:baseline;gap:11px;">
+        <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:${color};">${escapeHtml(index)}</span>
+        <span style="font-size:15px;font-weight:700;letter-spacing:0.025em;color:${p.fg};text-transform:uppercase;">${escapeHtml(title)}</span>
+      </div>
+      <div class="mono" style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:${p.subtle};">${escapeHtml(meta)}</div>
+    </div>
+    <div style="width:100%;height:1px;background:${p.rule};position:relative;">
+      <div style="position:absolute;left:0;top:-0.5px;width:56px;height:2px;background:${color};"></div>
+    </div>
+  </div>`;
+  return { width: 860, height: 48, html: wrapPage(860, 48, theme, html) };
+}
+
+export function renderSubHeader({ label, meta, accent = 'terracotta' }, theme = 'dark') {
+  const p = PALETTES[theme];
+  const color = p.accent[accent] || p.accent.terracotta;
+  const html = `
+  <div style="width:860px;height:30px;display:flex;align-items:center;justify-content:space-between;padding-top:6px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="width:6px;height:6px;border-radius:50%;background:${color};"></span>
+      <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:0.13em;text-transform:uppercase;color:${p.label};">${escapeHtml(label)}</span>
+    </div>
+    <span class="mono" style="font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:${p.subtle};">${escapeHtml(meta)}</span>
+  </div>`;
+  return { width: 860, height: 30, html: wrapPage(860, 30, theme, html) };
+}
+
+function kpiMiniGlyph(kind, color, p) {
   if (kind === 'community') {
-    return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
-      <line x1="6" y1="10" x2="160" y2="10" stroke="${p.border}" stroke-width="1"/>
-      <line x1="6" y1="22" x2="160" y2="22" stroke="${p.border}" stroke-width="1"/>
-      <line x1="6" y1="34" x2="160" y2="34" stroke="${p.border}" stroke-width="1"/>
-      <path d="M22 10 L25 2 L28 10 M58 10 L61 2 L64 10 M112 10 L115 2 L118 10" stroke="${a.teal}" stroke-width="2" stroke-linecap="round"/>
-      <path d="M36 22 L39 14 L42 22 M84 22 L87 14 L90 22 M132 22 L135 14 L138 22" stroke="${a.ochre}" stroke-width="2" stroke-linecap="round"/>
-      <path d="M18 34 L21 26 L24 34 M72 34 L75 26 L78 34 M144 34 L147 26 L150 34" stroke="${a.blue}" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
+    const heights = [6, 11, 8, 15, 10, 18, 13, 19, 14, 22, 18, 24];
+    return `<svg width="58" height="24" viewBox="0 0 64 26" fill="none">${heights
+      .map((h, i) => `<rect x="${i * 5.2}" y="${25 - h}" width="2.8" height="${h}" rx="1" fill="${color}" opacity="${0.28 + (i / heights.length) * 0.72}"/>`)
+      .join('')}</svg>`;
   }
   if (kind === 'ecosystem') {
-    return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
-      <rect x="6" y="10" width="12" height="10" rx="2" fill="${a.blue}"/><rect x="20" y="10" width="12" height="10" rx="2" fill="${p.surfaceSoft}" stroke="${p.border}"/>
-      <rect x="34" y="10" width="12" height="10" rx="2" fill="${a.teal}"/><rect x="48" y="10" width="12" height="10" rx="2" fill="${a.blue}"/>
-      <rect x="6" y="24" width="12" height="10" rx="2" fill="${p.surfaceSoft}" stroke="${p.border}"/><rect x="20" y="24" width="12" height="10" rx="2" fill="${a.sage}"/>
-      <rect x="34" y="24" width="12" height="10" rx="2" fill="${a.blue}"/><rect x="48" y="24" width="12" height="10" rx="2" fill="${p.surfaceSoft}" stroke="${p.border}"/>
-      <path d="M64 15 L78 22 M64 29 L78 22" stroke="${p.muted}" stroke-width="1.5"/>
-      <circle cx="88" cy="22" r="10" fill="${p.surfaceSoft}" stroke="${a.blue}" stroke-width="1.6"/>
-      <text x="88" y="26" text-anchor="middle" fill="${p.fg}" font-size="11" font-weight="700">⊕</text>
-      <path d="M98 22 L112 22" stroke="${p.muted}" stroke-width="1.5"/>
-      <rect x="114" y="16" width="12" height="12" rx="2" fill="${a.teal}"/>
-      <rect x="128" y="16" width="12" height="12" rx="2" fill="${a.blue}"/>
-      <rect x="142" y="16" width="12" height="12" rx="2" fill="${a.ochre}"/>
+    return `<svg width="52" height="24" viewBox="0 0 58 26" fill="none">
+      ${[0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => `<rect x="${c * 11 + 2}" y="${r * 8 + 2}" width="6" height="5" rx="1" fill="${color}" opacity="${(c + r) % 2 === 0 ? 0.92 : 0.3}"/>`).join('')).join('')}
     </svg>`;
   }
   if (kind === 'collaboration') {
-    return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
-      <line x1="22" y1="22" x2="62" y2="10" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
-      <line x1="22" y1="22" x2="62" y2="34" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
-      <line x1="62" y1="10" x2="104" y2="22" stroke="${a.ochre}" stroke-width="1.6"/>
-      <line x1="62" y1="34" x2="104" y2="22" stroke="${a.teal}" stroke-width="1.6"/>
-      <line x1="104" y1="22" x2="144" y2="11" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
-      <line x1="104" y1="22" x2="144" y2="33" stroke="${p.muted}" stroke-width="1.4" opacity="0.75"/>
-      <circle cx="22" cy="22" r="6" fill="${a.blue}"/>
-      <circle cx="62" cy="10" r="6" fill="${a.ochre}"/>
-      <circle cx="62" cy="34" r="5" fill="${a.teal}"/>
-      <circle cx="104" cy="22" r="7.5" fill="${a.terracotta}"/>
-      <circle cx="144" cy="11" r="5.5" fill="${a.sage}"/>
-      <circle cx="144" cy="33" r="5.5" fill="${a.lavender}"/>
+    return `<svg width="56" height="24" viewBox="0 0 62 26" fill="none">
+      <line x1="8" y1="13" x2="26" y2="6" stroke="${color}" stroke-width="1.2" opacity="0.5"/>
+      <line x1="8" y1="13" x2="26" y2="20" stroke="${color}" stroke-width="1.2" opacity="0.5"/>
+      <line x1="26" y1="6" x2="46" y2="13" stroke="${color}" stroke-width="1.4" opacity="0.8"/>
+      <line x1="26" y1="20" x2="46" y2="13" stroke="${color}" stroke-width="1.2" opacity="0.5"/>
+      <line x1="46" y1="13" x2="57" y2="7" stroke="${color}" stroke-width="1.2" opacity="0.5"/>
+      <circle cx="8" cy="13" r="3" fill="${color}" opacity="0.65"/>
+      <circle cx="26" cy="6" r="3" fill="${color}"/>
+      <circle cx="26" cy="20" r="2.6" fill="${color}" opacity="0.5"/>
+      <circle cx="46" cy="13" r="3.6" fill="${color}"/>
+      <circle cx="57" cy="7" r="2.4" fill="${color}" opacity="0.7"/>
     </svg>`;
   }
-  return `<svg width="174" height="44" viewBox="0 0 166 44" fill="none">
-    <rect x="28" y="3" width="110" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.lavender}" stroke-width="1.4"/>
-    <rect x="18" y="17" width="130" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.teal}" stroke-width="1.4"/>
-    <rect x="8" y="31" width="150" height="10" rx="3" fill="${p.surfaceSoft}" stroke="${a.sage}" stroke-width="1.4"/>
-    <line x1="60" y1="13" x2="60" y2="17" stroke="${a.blue}" stroke-width="1.5"/>
-    <line x1="106" y1="27" x2="106" y2="31" stroke="${a.terracotta}" stroke-width="1.5"/>
+  return `<svg width="52" height="24" viewBox="0 0 58 26" fill="none">
+    <rect x="2" y="4" width="42" height="4" rx="2" fill="${color}" opacity="0.95"/>
+    <rect x="2" y="11" width="54" height="4" rx="2" fill="${color}" opacity="0.55"/>
+    <rect x="2" y="18" width="28" height="4" rx="2" fill="${color}" opacity="0.32"/>
   </svg>`;
 }
 
@@ -255,74 +317,234 @@ export function renderKpiCard(kind, data, theme = 'dark') {
   const m = data.metrics || {};
   const cn = data.collaboration_network || {};
   const collabCount = Number(cn.count || m.collaborators_count || 0);
-  const collabProjects = Number(cn.projects_count || 0);
-  const collabOrgs = Number(cn.organizations_count || 0);
 
   const specs = {
     community: {
       accent: a.teal,
-      label: 'Community Scale',
+      label: 'Discord Community',
       value: `${Number(m.discord_members || 0).toLocaleString('en-US')}+`,
-      sub: 'Discord members<br/>global practitioners',
+      desc: 'Researchers, engineers & students connecting daily in open channels.',
     },
     ecosystem: {
       accent: a.blue,
-      label: 'Open Ecosystem',
+      label: 'Software Projects',
       value: `${Number(m.software_count || 0)}`,
-      sub: `Frameworks · ${formatCompact(m.software_stars_total)} ★<br/>+ ${Number(m.hardware_count || 0)} hardware`,
+      desc: `Open-source frameworks & tools catalogued (+ ${Number(m.hardware_count || 0)} hardware).`,
     },
     collaboration: {
       accent: a.ochre,
       label: 'Collaboration Network',
       value: `${collabCount}`,
-      sub: `${collabProjects} projects + ${collabOrgs} org<br/>+ ${Number(m.contributors_count || 0)} contributors`,
+      desc: 'Partner projects & institutions collaborating directly with ONM.',
     },
     stewardship: {
-      accent: a.lavender,
-      label: 'Open Stewardship',
+      accent: a.plum,
+      label: 'Active Initiatives',
       value: `${Number(m.initiatives_active || 0)}`,
-      sub: `Active initiatives · ${Number(m.mission_board_issues_count || 0)} issues<br/>${Number(m.voting_members_count || 0)} Voting · ${Number(m.core_leadership_count || 0)} Core`,
+      desc: 'Community-led working groups, benchmarks & open science programs.',
     },
   };
 
   const s = specs[kind];
   const html = `
-  <div style="width:210px;height:172px;border:1px solid ${p.border};border-radius:12px;overflow:hidden;background:${p.surface};padding:14px 15px 12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
-    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:${s.accent};"></div>
-    <div style="font-size:13px;font-weight:700;color:${p.label};letter-spacing:0.005em;white-space:nowrap;">${s.label}</div>
-    <div style="font-size:36px;font-weight:800;line-height:1;letter-spacing:-0.025em;color:${s.accent};">${escapeHtml(s.value)}</div>
-    <div style="display:flex;align-items:center;justify-content:center;padding:1px 0;">${kpiSchematic(kind, a, p)}</div>
-    <div style="font-size:12.5px;font-weight:500;line-height:1.32;color:${p.muted};">${s.sub}</div>
+  <div style="width:207px;height:146px;border:1px solid ${p.border};border-radius:8px;background:${p.surface};padding:16px 16px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${s.accent};opacity:0.9;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span class="mono" style="font-size:8.6px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:${p.muted};white-space:nowrap;">${s.label}</span>
+      <span style="width:6px;height:6px;border-radius:50%;background:${s.accent};flex-shrink:0;"></span>
+    </div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
+      <div style="font-size:35px;font-weight:700;line-height:0.96;letter-spacing:-0.03em;color:${s.accent};">${escapeHtml(s.value)}</div>
+      ${kpiMiniGlyph(kind, s.accent, p)}
+    </div>
+    <div style="border-top:1px solid ${p.rule};padding-top:9px;font-size:10.6px;line-height:1.38;color:${p.label};height:40px;overflow:hidden;">
+      ${escapeHtml(s.desc)}
+    </div>
   </div>`;
-  return { width: 220, height: 172, html: wrapPage(220, 172, theme, html) };
+  return { width: 215, height: 146, html: wrapPage(215, 146, theme, html, 4) };
 }
 
 export function renderShortsCard(item, index = 0, theme = 'dark') {
   const p = PALETTES[theme];
-  const accents = [p.accent.teal, p.accent.ochre, p.accent.lavender];
+  const a = p.accent;
+  const accents = [a.terracotta, a.teal, a.ochre];
   const accentColor = accents[index % accents.length];
-  const thumbHtml = item.thumbnail_url
-    ? `<img src="${escapeHtml(item.thumbnail_url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />`
-    : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%, ${accentColor}33, ${p.canvas} 72%);"></div>`;
+
+  const isIssues = /issue/i.test(item.title || '');
+  const tag = item.tag || (isIssues ? 'Ecosystem Pulse' : 'Weekly Papers');
+  const cleanTitle = String(item.title || '')
+    .replace(/\s*\|\s*(?:Open Neuromorphic|ONM)\s*#Shorts\s*$/i, '')
+    .replace(/\s*#Shorts\s*$/i, '')
+    .trim();
+
+  const imgSrc = item.thumbnail_data_url || item.thumbnail_url || '';
+  const thumbHtml = imgSrc
+    ? `<img src="${escapeHtml(imgSrc)}" alt="" style="position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%) scale(1.015);display:block;" />`
+    : `<div style="width:100%;height:100%;background:radial-gradient(circle at 50% 35%, ${accentColor}26, ${p.canvas} 72%);"></div>`;
 
   const html = `
-  <div style="width:283px;height:506px;border:1px solid ${p.border};border-radius:14px;background:${p.surface};position:relative;overflow:hidden;">
-    ${thumbHtml}
-    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:${accentColor};z-index:3;"></div>
-    <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(19,27,38,0.45) 0%, transparent 32%, rgba(19,27,38,0.88) 100%);z-index:2;"></div>
-    <div style="position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:3;">
-      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(19,27,38,0.78);color:#eef2f6;border:1px solid ${accentColor};">${escapeHtml(item.tag || 'Short')}</span>
-      <span style="font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(217,114,70,0.92);color:#fff;">YouTube</span>
-    </div>
-    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;">
-      <div style="width:58px;height:58px;border-radius:50%;background:rgba(19,27,38,0.74);border:2px solid #fff;display:flex;align-items:center;justify-content:center;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+  <div style="width:278px;height:568px;border:1px solid ${p.border};border-radius:10px;background:${p.surface};overflow:hidden;display:flex;flex-direction:column;">
+    <div style="width:100%;height:492px;position:relative;overflow:hidden;background:${p.canvasDeep};flex-shrink:0;">
+      ${thumbHtml}
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${accentColor};z-index:3;"></div>
+      <div style="position:absolute;top:10px;right:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(15,22,29,0.84);border:1px solid rgba(242,239,232,0.24);">
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="${accentColor}"><path d="M8 5v14l11-7z"/></svg>
+        <span class="mono" style="font-size:8.5px;font-weight:700;letter-spacing:0.1em;color:#f2efe8;">SHORT</span>
       </div>
     </div>
-    <div style="position:absolute;left:16px;right:16px;bottom:16px;z-index:3;">
-      <div style="font-size:15px;font-weight:700;line-height:1.3;color:#ffffff;margin-bottom:6px;">${escapeHtml(item.title)}</div>
-      <div style="font-size:11px;color:#cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${escapeHtml(item.date || '')}</div>
+    <div style="flex:1;padding:11px 13px 12px;border-top:1px solid ${p.rule};display:flex;flex-direction:column;justify-content:space-between;background:${p.surface};">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="mono" style="font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${accentColor};">${escapeHtml(tag)}</span>
+        <span class="mono" style="font-size:9px;color:${p.subtle};">${escapeHtml(item.date || '')}</span>
+      </div>
+      <div style="font-size:11.6px;font-weight:600;line-height:1.3;color:${p.fg};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+        ${escapeHtml(cleanTitle)}
+      </div>
     </div>
   </div>`;
-  return { width: 293, height: 506, html: wrapPage(293, 506, theme, html) };
+  return { width: 286, height: 568, html: wrapPage(286, 568, theme, html, 4) };
+}
+
+export function renderRepoPulseInfographic(repoPulse, theme = 'dark') {
+  const p = PALETTES[theme];
+  const a = p.accent;
+  const repos = repoPulse.repos;
+  const maxBar = Math.max(1, ...repos.map((r) => Math.max(r.prs_total, r.issues_total)));
+
+  const cardsHtml = repos.map((r, idx) => {
+    const accent = idx === 0 ? a.teal : a.plum;
+    const prTotalPct = (r.prs_total / maxBar) * 100;
+    const readyPct = r.prs_total > 0 ? (r.prs_ready / r.prs_total) * 100 : 0;
+    const draftPct = r.prs_total > 0 ? (r.prs_draft / r.prs_total) * 100 : 0;
+    const issuePct = (r.issues_total / maxBar) * 100;
+    const prSplit = r.prs_draft > 0
+      ? `${r.prs_ready} ready · ${r.prs_draft} draft`
+      : `${r.prs_ready} ready`;
+
+    return `
+    <div style="flex:1;border:1px solid ${p.border};border-radius:8px;background:${p.surface};padding:18px 22px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${accent};"></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid ${p.rule};">
+        <div>
+          <div class="mono" style="font-size:9px;font-weight:700;letter-spacing:0.13em;text-transform:uppercase;color:${accent};margin-bottom:3px;">${escapeHtml(r.label)}</div>
+          <div class="mono" style="font-size:13px;font-weight:700;color:${p.fg};">${escapeHtml(r.repo)}</div>
+        </div>
+        <div class="mono" style="font-size:9.5px;color:${p.subtle};">${r.prs_total + r.issues_total} total open</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;padding-top:14px;">
+        <div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
+            <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${p.label};">Open PRs</span>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="mono" style="font-size:9.5px;color:${p.subtle};">${escapeHtml(prSplit)}</span>
+              <span class="mono" style="font-size:15px;font-weight:700;color:${p.fg};">${r.prs_total}</span>
+            </div>
+          </div>
+          <div style="height:10px;background:${p.barTrack};border-radius:999px;overflow:hidden;">
+            <div style="width:${prTotalPct.toFixed(1)}%;height:100%;display:flex;border-radius:999px;overflow:hidden;">
+              ${r.prs_ready > 0 ? `<div style="width:${readyPct.toFixed(1)}%;height:100%;background:${a.sage};"></div>` : ''}
+              ${r.prs_draft > 0 ? `<div style="width:${draftPct.toFixed(1)}%;height:100%;background:${a.ochre};"></div>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
+            <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${p.label};">Open Issues</span>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="mono" style="font-size:9.5px;color:${p.subtle};">excluding PRs</span>
+              <span class="mono" style="font-size:15px;font-weight:700;color:${p.fg};">${r.issues_total}</span>
+            </div>
+          </div>
+          <div style="height:10px;background:${p.barTrack};border-radius:999px;overflow:hidden;">
+            <div style="width:${issuePct.toFixed(1)}%;height:100%;background:${a.blue};border-radius:999px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const html = `
+  <div style="width:860px;height:192px;display:flex;flex-direction:column;justify-content:space-between;">
+    <div style="display:flex;gap:12px;height:162px;">
+      ${cardsHtml}
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:20px;height:20px;">
+      <span class="mono" style="font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:${p.subtle};display:inline-flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:${a.sage};"></span>PR Ready</span>
+      <span class="mono" style="font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:${p.subtle};display:inline-flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:${a.ochre};"></span>PR Draft</span>
+      <span class="mono" style="font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:${p.subtle};display:inline-flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:${a.blue};"></span>Open Issue</span>
+    </div>
+  </div>`;
+  return { width: 860, height: 192, html: wrapPage(860, 192, theme, html) };
+}
+
+export function renderActionButton({ label, width, height = 24, variant = 'default' }, theme = 'dark') {
+  const p = PALETTES[theme];
+  const a = p.accent;
+  let bg = p.surfaceSoft;
+  let border = p.border;
+  let text = p.label;
+
+  if (variant === 'teal') {
+    border = p.borderStrong;
+    text = a.teal;
+  } else if (variant === 'blue') {
+    border = p.borderStrong;
+    text = a.blue;
+  } else if (variant === 'ochre') {
+    border = p.borderStrong;
+    text = a.ochre;
+  }
+
+  const html = `
+  <div style="width:${width}px;height:${height}px;border:1px solid ${border};border-radius:999px;background:${bg};display:inline-flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;">
+    <span class="mono" style="font-size:${height >= 30 ? '11' : '10'}px;font-weight:600;letter-spacing:0.03em;color:${text};">${escapeHtml(label)}</span>
+  </div>`;
+  return { width, height, html: wrapPage(width, height, theme, html) };
+}
+
+export function renderStatusChip(kind, theme = 'dark') {
+  const p = PALETTES[theme];
+  const a = p.accent;
+  const specs = {
+    open: { label: 'OPEN', bg: p.chipOpenBg, border: p.chipOpenBorder, fg: a.sage },
+    draft: { label: 'DRAFT', bg: p.chipDraftBg, border: p.chipDraftBorder, fg: a.ochre },
+    merged: { label: 'MERGED', bg: p.chipMergedBg, border: p.chipMergedBorder, fg: a.plum },
+    closed: { label: 'CLOSED', bg: p.surfaceSoft, border: p.border, fg: p.muted },
+    issue: { label: 'ISSUE', bg: p.chipIssueBg, border: p.chipIssueBorder, fg: a.blue },
+  };
+  const s = specs[kind] || specs.closed;
+  const html = `
+  <div style="width:62px;height:20px;border:1px solid ${s.border};border-radius:4px;background:${s.bg};display:inline-flex;align-items:center;justify-content:center;">
+    <span class="mono" style="font-size:8.8px;font-weight:700;letter-spacing:0.1em;color:${s.fg};">${s.label}</span>
+  </div>`;
+  return { width: 62, height: 20, html: wrapPage(62, 20, theme, html) };
+}
+
+export function renderFooterCard(data, theme = 'dark') {
+  const p = PALETTES[theme];
+  const a = p.accent;
+  const html = `
+  <div style="width:860px;height:112px;border:1px solid ${p.border};border-radius:10px;background:${p.canvas};background-image:radial-gradient(circle at 8% 50%, ${p.glowPrimary}, transparent 35%),radial-gradient(circle at 92% 50%, ${p.glowSecondary}, transparent 35%);padding:24px 32px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+    ${spectrumHairline(a, 2)}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;">
+      <div>
+        <div style="font-size:14.5px;font-weight:700;color:${p.fg};letter-spacing:-0.01em;margin-bottom:3px;">
+          Building neuromorphic hardware, software, or open science?
+        </div>
+        <div style="font-size:12px;color:${p.muted};">
+          Host a workshop, list your platform, or partner with Open Neuromorphic’s dissemination channels.
+        </div>
+      </div>
+      <div style="height:34px;border:1px solid ${a.teal};border-radius:999px;background:${p.surface};padding:0 16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span class="mono" style="font-size:10.5px;font-weight:700;letter-spacing:0.05em;color:${a.teal};white-space:nowrap;">Get Involved ↗</span>
+      </div>
+    </div>
+    <div style="border-top:1px solid ${p.rule};padding-top:10px;display:flex;align-items:center;justify-content:space-between;">
+      <span class="mono" style="font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:${p.subtle};">Open Neuromorphic · Automated Daily Edition</span>
+      <span class="mono" style="font-size:9.5px;letter-spacing:0.08em;color:${p.subtle};">open-neuromorphic.org · communications · Discord · GitHub API</span>
+    </div>
+  </div>`;
+  return { width: 860, height: 112, html: wrapPage(860, 112, theme, html) };
 }
