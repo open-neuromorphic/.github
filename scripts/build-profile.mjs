@@ -60,6 +60,17 @@ function parseArgs(argv) {
   return opts;
 }
 
+// GitHub can answer 200 without a usable list or count; read as "0", it would be published.
+function requireList(data) {
+  if (!Array.isArray(data)) throw new Error('unexpected response, expected a list');
+  return data;
+}
+
+function requireIssueSearch(data) {
+  if (!Number.isInteger(data?.total_count) || data.incomplete_results) throw new Error('missing or incomplete issue count');
+  return data;
+}
+
 async function fetchJson(url, headers = {}) {
   const res = await fetch(url, { headers: { 'User-Agent': 'onm-org-profile-bot', ...headers } });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
@@ -550,16 +561,19 @@ async function main() {
 
   const ghHeaders = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
 
+  // Open PR and issue data published on the page: a failed request must not be shown as "0" or an empty list.
+  const feedErrors = [];
+
   let govPrs = [];
   let commsAllPrs = [];
   try {
     const prs = opts.localCommsPrs
       ? JSON.parse(await fs.readFile(opts.localCommsPrs, 'utf8'))
       : await fetchJson(COMMS_PRS_URL, ghHeaders);
-    commsAllPrs = Array.isArray(prs) ? prs : [];
+    commsAllPrs = requireList(prs);
     govPrs = commsAllPrs.filter(isGovernancePr).slice(0, 3);
   } catch (err) {
-    console.warn('Warning: communications PR feed unavailable:', err.message);
+    feedErrors.push(`communications PR feed: ${err.message}`);
   }
 
   let commsIssuesPayload = { total_count: 0, items: [] };
@@ -567,8 +581,9 @@ async function main() {
     commsIssuesPayload = opts.localCommsIssues
       ? JSON.parse(await fs.readFile(opts.localCommsIssues, 'utf8'))
       : await fetchJson(COMMS_OPEN_ISSUES_URL, ghHeaders);
+    requireIssueSearch(commsIssuesPayload);
   } catch (err) {
-    console.warn('Warning: communications issue feed unavailable:', err.message);
+    feedErrors.push(`communications issue feed: ${err.message}`);
   }
   const govIssues = (Array.isArray(commsIssuesPayload.items) ? commsIssuesPayload.items : []).slice(0, 4);
 
@@ -577,9 +592,9 @@ async function main() {
     websitePrs = opts.localWebsitePrs
       ? JSON.parse(await fs.readFile(opts.localWebsitePrs, 'utf8'))
       : await fetchJson(WEBSITE_OPEN_PRS_URL, ghHeaders);
-    if (!Array.isArray(websitePrs)) websitePrs = [];
+    requireList(websitePrs);
   } catch (err) {
-    console.warn('Warning: website open PRs unavailable:', err.message);
+    feedErrors.push(`website open PRs: ${err.message}`);
   }
 
   let websiteIssuesPayload = { total_count: 0, items: [] };
@@ -587,18 +602,22 @@ async function main() {
     websiteIssuesPayload = opts.localWebsiteIssues
       ? JSON.parse(await fs.readFile(opts.localWebsiteIssues, 'utf8'))
       : await fetchJson(WEBSITE_OPEN_ISSUES_URL, ghHeaders);
+    requireIssueSearch(websiteIssuesPayload);
   } catch (err) {
-    console.warn('Warning: website open issues unavailable:', err.message);
+    feedErrors.push(`website open issues: ${err.message}`);
   }
 
   let commsOpenPrs = commsAllPrs.filter((pr) => pr.state === 'open');
   if (!opts.localCommsPrs) {
     try {
-      const openList = await fetchJson(COMMS_OPEN_PRS_URL, ghHeaders);
-      if (Array.isArray(openList)) commsOpenPrs = openList;
+      commsOpenPrs = requireList(await fetchJson(COMMS_OPEN_PRS_URL, ghHeaders));
     } catch (err) {
-      console.warn('Warning: communications open PR count fallback used:', err.message);
+      feedErrors.push(`communications open PRs: ${err.message}`);
     }
+  }
+
+  if (feedErrors.length > 0) {
+    throw new Error(`GitHub data unavailable, profile not regenerated:\n  ${feedErrors.join('\n  ')}`);
   }
 
   const repoPulse = {
