@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="138" viewBox="0 0 350 138" fill="none" role="img" aria-label="SOFTWARE PROJECTS: 44 — Open-source frameworks &amp; tools catalogued (+ 33 hardware platforms).">
+  <defs>
+    <clipPath id="kpi-card-clip-ecosystem">
+      <rect x="0.5" y="0.5" width="343" height="131" rx="8" />
+    </clipPath>
+    
+  </defs>
+  <g transform="translate(6, 0)">
+    <g clip-path="url(#kpi-card-clip-ecosystem)">
+      <rect x="0.5" y="0.5" width="343" height="131" rx="8" fill="#17212b" />
+      <rect x="0" y="0" width="344" height="2" fill="#5689b8" fill-opacity="0.9" />
+
+      <text x="20" y="26.5" fill="#9aa7b5" font-family="ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="11" font-weight="700" letter-spacing="1.1">SOFTWARE PROJECTS</text>
+      <circle cx="320.5" cy="22.8" r="3.5" fill="#5689b8" />
+
+      <text x="20" y="76" fill="#5689b8" font-family="&quot;Inter&quot;, &quot;Helvetica Neue&quot;, &quot;Lato&quot;, &quot;Liberation Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-1.1">44</text>
+      <g transform="translate(260, 49)"><rect x="1.5" y="1.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.92;0.87;0.77;0.64;0.5;0.39;0.32;0.28;0.28;0.29;0.34;0.43;0.56;0.7;0.82;0.9" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="1.5" y="10.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.25">
+        <animate attributeName="opacity" values="0.25;0.24;0.24;0.24;0.26;0.29;0.33;0.38;0.42;0.45;0.46;0.45;0.41;0.37;0.32;0.28;0.25" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="1.5" y="19.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.31">
+        <animate attributeName="opacity" values="0.31;0.36;0.45;0.57;0.7;0.81;0.88;0.9;0.85;0.75;0.63;0.5;0.4;0.33;0.3;0.3;0.31" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="13.7" y="1.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.52">
+        <animate attributeName="opacity" values="0.52;0.4;0.31;0.26;0.24;0.24;0.26;0.31;0.41;0.52;0.64;0.74;0.79;0.79;0.74;0.64;0.52" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="13.7" y="10.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.63">
+        <animate attributeName="opacity" values="0.63;0.87;0.93;0.76;0.5;0.34;0.32;0.4;0.63;0.87;0.93;0.76;0.5;0.34;0.32;0.4;0.63" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="13.7" y="19.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.22">
+        <animate attributeName="opacity" values="0.22;0.22;0.23;0.25;0.28;0.32;0.35;0.37;0.38;0.37;0.35;0.32;0.28;0.25;0.23;0.22;0.22" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="25.9" y="1.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.3">
+        <animate attributeName="opacity" values="0.3;0.3;0.32;0.37;0.47;0.59;0.72;0.84;0.91;0.92;0.86;0.76;0.63;0.5;0.39;0.33;0.3" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="25.9" y="10.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.77">
+        <animate attributeName="opacity" values="0.77;0.66;0.54;0.42;0.33;0.28;0.26;0.26;0.28;0.34;0.44;0.56;0.68;0.78;0.84;0.83;0.77" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="25.9" y="19.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.77">
+        <animate attributeName="opacity" values="0.77;0.87;0.92;0.9;0.82;0.7;0.56;0.44;0.34;0.29;0.28;0.28;0.31;0.39;0.5;0.64;0.77" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="38.1" y="1.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.24">
+        <animate attributeName="opacity" values="0.24;0.27;0.32;0.36;0.39;0.42;0.42;0.4;0.37;0.32;0.28;0.25;0.23;0.22;0.22;0.23;0.24" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="38.1" y="10.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.42">
+        <animate attributeName="opacity" values="0.42;0.31;0.31;0.44;0.71;0.91;0.9;0.67;0.42;0.31;0.31;0.44;0.71;0.91;0.9;0.67;0.42" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="38.1" y="19.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.65">
+        <animate attributeName="opacity" values="0.65;0.53;0.42;0.33;0.27;0.25;0.25;0.27;0.31;0.4;0.51;0.62;0.72;0.78;0.79;0.74;0.65" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="50.3" y="1.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.45">
+        <animate attributeName="opacity" values="0.45;0.57;0.7;0.82;0.9;0.92;0.87;0.78;0.65;0.52;0.41;0.34;0.3;0.3;0.31;0.36;0.45" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="50.3" y="10.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.24">
+        <animate attributeName="opacity" values="0.24;0.25;0.3;0.39;0.51;0.63;0.74;0.81;0.82;0.77;0.67;0.55;0.43;0.33;0.27;0.24;0.24" dur="10s" repeatCount="indefinite" />
+      </rect><rect x="50.3" y="19.5" width="7.4" height="5.8" rx="1.2" fill="#5689b8" opacity="0.5">
+        <animate attributeName="opacity" values="0.5;0.39;0.32;0.28;0.28;0.29;0.33;0.42;0.54;0.67;0.78;0.86;0.88;0.84;0.75;0.62;0.5" dur="10s" repeatCount="indefinite" />
+      </rect></g>
+
+      <line x1="20" y1="88.5" x2="324" y2="88.5" stroke="#23303d" stroke-width="1" />
+      <text x="20" y="105.5" fill="#d4dae2" font-family="&quot;Inter&quot;, &quot;Helvetica Neue&quot;, &quot;Lato&quot;, &quot;Liberation Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.2" font-weight="400">Open-source frameworks &amp; tools catalogued</text>
+      <text x="20" y="121.5" fill="#d4dae2" font-family="&quot;Inter&quot;, &quot;Helvetica Neue&quot;, &quot;Lato&quot;, &quot;Liberation Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.2" font-weight="400">(+ 33 hardware platforms).</text>
+    </g>
+    <rect x="0.5" y="0.5" width="343" height="131" rx="8" stroke="#2b3a48" stroke-width="1" fill="none" />
+  </g>
+</svg>

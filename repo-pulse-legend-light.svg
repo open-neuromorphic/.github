@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="28" viewBox="0 0 700 28" fill="none" role="img" aria-label="Legend: PR Ready, PR Draft, Open Issue">
+  <g>
+    <circle cx="208" cy="14" r="3.6" fill="#4c7a40" opacity="0.7">
+      <animate attributeName="r" values="3.6;8.4;3.6" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.65;0;0" keyTimes="0;0.72;1" dur="2.6s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="208" cy="14" r="3.6" fill="#4c7a40">
+      <animate attributeName="opacity" values="1;0.58;1" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" />
+    </circle>
+    <text x="219" y="17.5" fill="#596573" font-family="ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="10.5" font-weight="600" letter-spacing="0.85">PR READY</text>
+
+    <circle cx="312" cy="14" r="3.6" fill="#b58322" />
+    <text x="323" y="17.5" fill="#596573" font-family="ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="10.5" font-weight="600" letter-spacing="0.85">PR DRAFT</text>
+
+    <circle cx="416" cy="14" r="3.6" fill="#326291" />
+    <text x="427" y="17.5" fill="#596573" font-family="ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="10.5" font-weight="600" letter-spacing="0.85">OPEN ISSUE</text>
+  </g>
+</svg>
